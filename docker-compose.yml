@@ -1,0 +1,23 @@
+services:
+  bot:
+    build: .
+    image: llamalys-opencode:latest
+    container_name: llamalys-bot
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    shm_size: "1gb"
+    environment:
+      HOME: /data
+      OWNER_NUMBER: ${OWNER_NUMBER:-}
+      PAIRING_NUMBER: ${PAIRING_NUMBER:-}
+      PAIR_ONLY: ${PAIR_ONLY:-0}
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - chrome_node_modules:/app/mcp/chrome-devtools/node_modules
+      - ./data:/data
+
+volumes:
+  node_modules:
+  chrome_node_modules:

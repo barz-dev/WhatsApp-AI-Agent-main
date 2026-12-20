@@ -1,0 +1,22 @@
+{
+  "servers": {
+    "wa_control": {
+      "type": "local",
+      "command": ["{{PYTHON}}", "{{REPO}}/mcp/wa_control_server.py"],
+      "protocol": "2026-07-28",
+      "environment": {
+        "WA_CONTROL_URL": "http://127.0.0.1:5685",
+        "WA_CONTROL_TOKEN_FILE": "{{REPO}}/control/control_token"
+      },
+      "disabled": false
+    },
+    "chrome_devtools": {
+      "type": "local",
+      "command": ["{{NODE}}", "{{REPO}}/mcp/chrome_devtools_server.js"],
+      "environment": {
+        "CHROME_PATH": "{{CHROME}}"
+      },
+      "disabled": false
+    }
+  }
+}

@@ -1,0 +1,11 @@
+.git
+node_modules
+mcp/chrome-devtools/node_modules
+session
+session_*
+data
+control/control_token
+llama-agent/sessions/store
+lib/database/group_photos
+lib/database/stickers
+*.log
