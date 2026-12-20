@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "id": "tsk_97042312",
+    "taskType": "agent_task",
+    "chat": "168728511660050@lid",
+    "message": "",
+    "prompt": "Tugas pembersihan terjadwal (dibuat atas permintaan owner di chat ini). Lakukan dengan teliti:\n\n1. Hentikan tunnel Cloudflare: jika PID 13743 masih jalan DAN command line-nya `cloudflared tunnel --url http://127.0.0.1:8080`, kill PID itu (kill 13743). Jangan pakai pkill pola umum yang bisa mengenai proses lain.\n2. Hentikan server lokal: jika PID 12803 masih jalan DAN command line-nya `python3 -m http.server 8080 --bind 127.0.0.1`, kill PID itu (kill 12803).\n3. Hapus total direktori /barz/.llamalys-opencode/sunzoom (rm -rf /barz/.llamalys-opencode/sunzoom).\n4. Verifikasi: pastikan tidak ada lagi proses cloudflared tunnel ke port 8080 / http.server 8080, dan direktori sudah tidak ada.\n5. Jangan menyentuh proses atau file lain di luar itu.\n6. Kirim konfirmasi singkat ke owner di chat ini dalam Bahasa Indonesia: halaman zoom Matahari sudah dihapus, tunnel dan server dimatikan.",
+    "mentions": [],
+    "repeat": "once",
+    "intervalMinutes": null,
+    "cronExpr": null,
+    "createdBy": "barz codex || barz.web.id",
+    "creatorRole": "OWNER",
+    "createdAt": "2026-12-20T18:03:11.488Z",
+    "nextRunAt": 1797793391488,
+    "nextRunAtWib": "2026-12-21 02:03:11 WIB",
+    "enabled": false,
+    "completed": true,
+    "runCount": 1,
+    "lastRunAt": "2026-12-20T19:03:46.528Z",
+    "lastStatus": "success",
+    "lastError": null
+  }
+]

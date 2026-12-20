@@ -1,12 +1,12 @@
 {
   "enabled": true,
   "responseMode": "own",
-  "editDebounceMs": 1200,
   "opencodeModel": {
     "providerID": "opencode",
     "id": "subq-savant-1.4-free"
   },
   "opencodeTimeoutMs": 0,
+  "editDebounceMs": 1200,
   "maxHistoryTurns": 10,
   "typingIndicator": true
 }

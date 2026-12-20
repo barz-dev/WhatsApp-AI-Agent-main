@@ -1,0 +1,16 @@
+[Unit]
+Description=LlamalysAgent WhatsApp Bot
+After=network.target
+
+[Service]
+Type=simple
+User={{SERVICE_USER}}
+WorkingDirectory={{BOT_DIR}}
+ExecStart={{NODE_BIN}} {{BOT_DIR}}/index.js
+Restart=on-failure
+RestartSec=5
+Environment=HOME={{USER_HOME}}
+Environment=PATH={{USER_HOME}}/venv-bot/bin:{{USER_HOME}}/.local/bin:{{USER_HOME}}/.opencode/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+[Install]
+WantedBy=multi-user.target

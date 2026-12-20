@@ -1,3 +1,9 @@
+// ===================================================
+//  Stenly WhatsApp Bot
+//  Creator : Stenly Christian
+//  Updated : 13 September 2026
+// ===================================================
+
 const { generateWAMessageFromContent } = require("llamabaileys");
 
 module.exports = {
@@ -35,8 +41,8 @@ module.exports = {
             return {
                 header: "",
                 title: label,
-                description: cat === 'sena' ? 'Panduan lengkap perintah Sena Byte' : `Lihat daftar fitur ${cat}`,
-                id: cat === 'sena' ? `${prefix}sena help` : `${prefix}menu ${cat}`
+                description: cat === 'llama' ? 'Panduan lengkap perintah Llama Quad-Engine' : `Lihat daftar fitur ${cat}`,
+                id: cat === 'llama' ? `${prefix}llama help` : `${prefix}menu ${cat}`
             };
         });
 
@@ -57,10 +63,10 @@ module.exports = {
             }
         }
 
-        if (selectedCat === 'sena') {
-            const senaPlugin = require('../sena/sena');
-            if (senaPlugin && typeof senaPlugin.run === 'function') {
-                return senaPlugin.run({ ...context, command: 'sena', args: ['help'] });
+        if (selectedCat === 'llama') {
+            const llamaPlugin = require('../llama/llama');
+            if (llamaPlugin && typeof llamaPlugin.run === 'function') {
+                return llamaPlugin.run({ ...context, command: 'llama', args: ['help'] });
             }
         }
 

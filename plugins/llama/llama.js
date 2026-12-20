@@ -69,9 +69,9 @@ async function buildOpencodeModelLines(prefix, options = {}) {
     }
 
     lines.push('');
-    lines.push(`_Gunakan ${prefix}Sena Byte opencode model <nomor|provider/model#variant>._`);
-    lines.push(`_Variant model aktif: ${prefix}Sena Byte opencode variant._`);
-    if (free.length > 0) lines.push(`_Filter gratis: ${prefix}Sena Byte opencode models free_`);
+    lines.push(`_Gunakan ${prefix}llama opencode model <nomor|provider/model#variant>._`);
+    lines.push(`_Variant model aktif: ${prefix}llama opencode variant._`);
+    if (free.length > 0) lines.push(`_Filter gratis: ${prefix}llama opencode models free_`);
     return lines;
 }
 
@@ -138,7 +138,7 @@ async function selectOpencodeModel(context, prefix, target) {
     }
     const found = OpencodeModels.select(models, target);
     if (!found) {
-        return { error: `*Model '${target}' tidak ditemukan.* Gunakan \`${prefix}Sena Byte opencode models\` untuk melihat daftar.` };
+        return { error: `*Model '${target}' tidak ditemukan.* Gunakan \`${prefix}llama opencode models\` untuk melihat daftar.` };
     }
     const parsedRef = OpencodeModels.parse(target);
     let canonicalVariant = null;
@@ -146,7 +146,7 @@ async function selectOpencodeModel(context, prefix, target) {
         canonicalVariant = OpencodeModels.resolveVariant(found, parsedRef.variant);
         if (!canonicalVariant) {
             const ids = OpencodeModels.variantIds(found);
-            return { error: `*Variant '${parsedRef.variant}' tidak tersedia untuk ${found.providerID}/${found.id}.*\nVariant tersedia: ${ids.length ? ids.join(', ') : '(model ini tidak punya variant)'}\nGunakan \`${prefix}Sena Byte opencode variant\` untuk melihat daftar.` };
+            return { error: `*Variant '${parsedRef.variant}' tidak tersedia untuk ${found.providerID}/${found.id}.*\nVariant tersedia: ${ids.length ? ids.join(', ') : '(model ini tidak punya variant)'}\nGunakan \`${prefix}llama opencode variant\` untuk melihat daftar.` };
         }
     }
     const ref = OpencodeModels.toRef(found, canonicalVariant);
@@ -186,7 +186,7 @@ function buildOpencodeSessionsLines(prefix) {
         });
     }
     lines.push('');
-    lines.push(`_Gunakan ${prefix}Sena Byte opencode new untuk memulai sesi baru._`);
+    lines.push(`_Gunakan ${prefix}llama opencode new untuk memulai sesi baru._`);
     return lines;
 }
 
@@ -224,7 +224,7 @@ async function buildOpencodeStatusLines(prefix) {
         lines.push(`> Config       : *ERROR (${cfg.error})*`);
     }
     lines.push('');
-    lines.push(`_Ketik ${prefix}Sena Byte opencode help untuk daftar perintah._`);
+    lines.push(`_Ketik ${prefix}llama opencode help untuk daftar perintah._`);
     return lines;
 }
 
@@ -234,38 +234,38 @@ function buildOpencodeHelpLines(prefix) {
         '> _Semua fitur berjalan di atas satu engine OpenCode._',
         '',
         '`Global:`',
-        `> ${prefix}Sena Byte on / off`,
-        `> ${prefix}Sena Byte setresponse [own|all]`,
-        `> ${prefix}Sena Byte skills`,
-        `> ${prefix}Sena Byte status`,
+        `> ${prefix}llama on / off`,
+        `> ${prefix}llama setresponse [own|all]`,
+        `> ${prefix}llama skills`,
+        `> ${prefix}llama status`,
         '',
         '`OpenCode:`',
-        `> ${prefix}Sena Byte opencode status`,
-        `> ${prefix}Sena Byte opencode models [free]`,
-        `> ${prefix}Sena Byte opencode model <nomor|provider/model#variant>`,
-        `> ${prefix}Sena Byte opencode variant [nama|nomor|default]`,
-        `> ${prefix}Sena Byte opencode agents`,
-        `> ${prefix}Sena Byte opencode sessions`,
-        `> ${prefix}Sena Byte opencode resume [nomor|session_id]`,
-        `> ${prefix}Sena Byte opencode new | reset`,
-        `> ${prefix}Sena Byte opencode kill [all]`,
-        `> ${prefix}Sena Byte opencode mcp | tools`,
-        `> ${prefix}Sena Byte opencode providers`,
-        `> ${prefix}Sena Byte opencode server`,
-        `> ${prefix}Sena Byte opencode addmodel  (wizard 7 langkah: provider, nama, endpoint, apiKey, modelID, ctx, max)`,
-        `> ${prefix}Sena Byte opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [ctx] [max]`,
-        `> ${prefix}Sena Byte opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>`,
-        `> ${prefix}Sena Byte opencode delmodel <provider/model>`,
+        `> ${prefix}llama opencode status`,
+        `> ${prefix}llama opencode models [free]`,
+        `> ${prefix}llama opencode model <nomor|provider/model#variant>`,
+        `> ${prefix}llama opencode variant [nama|nomor|default]`,
+        `> ${prefix}llama opencode agents`,
+        `> ${prefix}llama opencode sessions`,
+        `> ${prefix}llama opencode resume [nomor|session_id]`,
+        `> ${prefix}llama opencode new | reset`,
+        `> ${prefix}llama opencode kill [all]`,
+        `> ${prefix}llama opencode mcp | tools`,
+        `> ${prefix}llama opencode providers`,
+        `> ${prefix}llama opencode server`,
+        `> ${prefix}llama opencode addmodel  (wizard 7 langkah: provider, nama, endpoint, apiKey, modelID, ctx, max)`,
+        `> ${prefix}llama opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [ctx] [max]`,
+        `> ${prefix}llama opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>`,
+        `> ${prefix}llama opencode delmodel <provider/model>`,
         '',
-        '_Semua perintah di atas juga bisa dipanggil tanpa namespace, contoh `.Sena Byte models` atau `.Sena Byte kill all`._'
+        '_Semua perintah di atas juga bisa dipanggil tanpa namespace, contoh `.llama models` atau `.llama kill all`._'
     ];
 }
 
 module.exports = {
-    name: 'Sena_Byte',
-    category: 'sena',
-    command: ['sena', '.sena', '/sena', '!sena'],
-    description: 'Konfigurasi dan manajemen AI Agent Sena Byte (OpenCode Engine)',
+    name: 'llama',
+    category: 'llama',
+    command: ['llama', '.llama', '/llama', '!llama', 'sena', '.sena', '/sena', '!sena'],
+    description: 'Konfigurasi dan manajemen AI Agent Llama (OpenCode Engine)',
     owner: true,
     run: async (context) => {
         const { m, args, prefix, isCreator, isOwner, reply, sender } = context;
@@ -278,13 +278,13 @@ module.exports = {
             return;
         }
 
-        // 2. Abaikan pesan output internal sistem Sena Byte atau Tool
+        // 2. Abaikan pesan output internal sistem Llama atau Tool
         if (
-            rawBody.startsWith('[Sena Byte') ||
+            rawBody.startsWith('[LLAMA') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
-            rawBody.includes('Sena Byte Sedang Berpikir') ||
-            rawBody.includes('Sena Byte was thinking of the best solution') ||
+            rawBody.includes('Llama Sedang Berpikir') ||
+            rawBody.includes('Llama was thinking of the best solution') ||
             rawBody.startsWith('*Running ') ||
             rawBody.startsWith('Running ') ||
             rawBody.startsWith('*Success ') ||
@@ -295,7 +295,7 @@ module.exports = {
             return;
         }
 
-        // 3. Hak Akses Mutlak: Seluruh perintah /Sena Byte khusus untuk Owner Bot
+        // 3. Hak Akses Mutlak: Seluruh perintah /llama khusus untuk Owner Bot
         if (!isAdmin) {
             return reply('*Khusus Owner bot.*');
         }
@@ -317,7 +317,7 @@ module.exports = {
         }
 
         if (hasExplicitPrefix && sub && !validSubs.includes(sub)) {
-            return reply(`*Perintah '${sub}' tidak dikenali. Ketik ${prefix}Sena Byte help untuk melihat daftar perintah.*`);
+            return reply(`*Perintah '${sub}' tidak dikenali. Ketik ${prefix}llama help untuk melihat daftar perintah.*`);
         }
 
         const isNamespace = sub === 'opencode' || sub === 'oc';
@@ -325,7 +325,7 @@ module.exports = {
         const subArgs = isNamespace ? args.slice(2) : args.slice(1);
         const rest = subArgs.join(' ').trim();
 
-        // Command: .Sena Byte skills
+        // Command: .llama skills
         if (subCmd === 'skills') {
             const skills = SkillManager.listSkills();
             const lines = [
@@ -347,51 +347,51 @@ module.exports = {
             return sendRichCard(context, 'Daftar Skills Independen Bot', lines);
         }
 
-        // Command: .Sena Byte on
+        // Command: .llama on
         if (subCmd === 'on') {
             ConfigManager.setEnabled(true);
-            return sendRichCard(context, 'Sena Byte Status', [
+            return sendRichCard(context, 'Llama Status', [
                 '> Status Agent : *[AKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Sena Byte siap merespons interaksi.'
+                '> Keterangan   : Agent Llama siap merespons interaksi.'
             ]);
         }
 
-        // Command: .Sena Byte off
+        // Command: .llama off
         if (subCmd === 'off') {
             ConfigManager.setEnabled(false);
-            return sendRichCard(context, 'Sena Byte Status', [
+            return sendRichCard(context, 'Llama Status', [
                 '> Status Agent : *[NONAKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Sena Byte dinonaktifkan sementara.'
+                '> Keterangan   : Agent Llama dinonaktifkan sementara.'
             ]);
         }
 
-        // Command: .Sena Byte setresponse [own|all]
+        // Command: .llama setresponse [own|all]
         if (subCmd === 'setresponse') {
             const targetMode = String(subArgs[0] || '').toLowerCase();
             if (!['own', 'all'].includes(targetMode)) {
-                return sendRichCard(context, 'Sena Byte Set Response', [
-                    `> Penggunaan : *${prefix}Sena Byte setresponse own* atau *all*`,
+                return sendRichCard(context, 'Llama Set Response', [
+                    `> Penggunaan : *${prefix}llama setresponse own* atau *all*`,
                     '> own        : Hanya merespons Owner',
                     '> all        : Merespons seluruh pengguna'
                 ]);
             }
             ConfigManager.setResponseMode(targetMode);
-            return sendRichCard(context, 'Sena Byte Response Mode', [
+            return sendRichCard(context, 'Llama Response Mode', [
                 `> Mode Respon : *[${targetMode.toUpperCase()}]*`,
                 `> Keterangan  : Agent akan merespons *${targetMode === 'own' ? 'Khusus Owner' : 'Semua Pengguna'}*.`
             ]);
         }
 
-        // Command: .Sena Byte models / listmodels
+        // Command: .llama models / listmodels
         if (subCmd === 'models' || subCmd === 'listmodels') {
             const filter = String(subArgs[0] || '').toLowerCase();
             const onlyFree = filter === 'free' || filter === 'gratis';
             return sendRichCard(context, 'Daftar Model OpenCode', await buildOpencodeModelLines(prefix, { onlyFree }));
         }
 
-        // Command: .Sena Byte model / selectmodel [target]
+        // Command: .llama model / selectmodel [target]
         if (subCmd === 'model' || subCmd === 'selectmodel') {
             const target = rest;
             if (!target) {
@@ -402,7 +402,7 @@ module.exports = {
             return sendRichCard(context, 'Model OpenCode Diperbarui', res.lines);
         }
 
-        // Command: .Sena Byte variant / variants / effort [target]
+        // Command: .llama variant / variants / effort [target]
         if (subCmd === 'variant' || subCmd === 'variants' || subCmd === 'effort') {
             const target = rest;
             let resolved;
@@ -413,10 +413,10 @@ module.exports = {
             }
             const { effective, catalog, source } = resolved;
             if (!effective) {
-                return reply(`*Model OpenCode aktif tidak ditemukan.* Pilih dulu dengan \`${prefix}Sena Byte opencode model <nomor|provider/model>\`.`);
+                return reply(`*Model OpenCode aktif tidak ditemukan.* Pilih dulu dengan \`${prefix}llama opencode model <nomor|provider/model>\`.`);
             }
             if (!catalog) {
-                return reply(`*Model aktif ${effective.providerID}/${effective.id} tidak ditemukan di katalog OpenCode saat ini.* Coba \`${prefix}Sena Byte opencode models\` terlebih dahulu.`);
+                return reply(`*Model aktif ${effective.providerID}/${effective.id} tidak ditemukan di katalog OpenCode saat ini.* Coba \`${prefix}llama opencode models\` terlebih dahulu.`);
             }
 
             const variants = OpencodeModels.variantsOf(catalog);
@@ -439,9 +439,9 @@ module.exports = {
                     '*Variant tersedia:*',
                     ...variantListText.split('\n').map(line => `> ${line}`),
                     '',
-                    `> ${prefix}Sena Byte opencode variant <nama|nomor>`,
-                    `> ${prefix}Sena Byte opencode variant default   (kembali ke default model)`,
-                    `> ${prefix}Sena Byte opencode model ${effective.providerID}/${effective.id}#<variant>   (via model)`
+                    `> ${prefix}llama opencode variant <nama|nomor>`,
+                    `> ${prefix}llama opencode variant default   (kembali ke default model)`,
+                    `> ${prefix}llama opencode model ${effective.providerID}/${effective.id}#<variant>   (via model)`
                 ]);
             }
 
@@ -457,7 +457,7 @@ module.exports = {
                 }
                 const canonical = OpencodeModels.resolveVariant(catalog, target);
                 if (!canonical) {
-                    return reply(`*Variant '${target}' tidak tersedia untuk ${catalog.providerID}/${catalog.id}.*\nVariant tersedia: ${OpencodeModels.variantIds(catalog).join(', ')}\nGunakan \`${prefix}Sena Byte opencode variant\` untuk melihat daftar.`);
+                    return reply(`*Variant '${target}' tidak tersedia untuk ${catalog.providerID}/${catalog.id}.*\nVariant tersedia: ${OpencodeModels.variantIds(catalog).join(', ')}\nGunakan \`${prefix}llama opencode variant\` untuk melihat daftar.`);
                 }
                 nextRef = OpencodeModels.toRef(catalog, canonical);
                 nextVariantLabel = canonical;
@@ -491,7 +491,7 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte agents
+        // Command: .llama agents
         if (subCmd === 'agents') {
             const cfg = OpencodeBootstrap.agentSummary();
             const lines = [
@@ -511,12 +511,12 @@ module.exports = {
             return sendRichCard(context, 'Daftar Agent OpenCode', lines);
         }
 
-        // Command: .Sena Byte sessions
+        // Command: .llama sessions
         if (subCmd === 'sessions') {
             return sendRichCard(context, 'Sesi OpenCode', buildOpencodeSessionsLines(prefix));
         }
 
-        // Command: .Sena Byte new / newsession / reset / clear
+        // Command: .llama new / newsession / reset / clear
         if (subCmd === 'new' || subCmd === 'newsession' || subCmd === 'reset' || subCmd === 'clear') {
             const baseKey = OpencodeEngine.clearSession(context);
             return sendRichCard(context, 'OpenCode Session Reset', [
@@ -526,7 +526,7 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte resume [nomor|session_id]
+        // Command: .llama resume [nomor|session_id]
         if (subCmd === 'resume') {
             const target = rest;
             if (target) {
@@ -558,12 +558,12 @@ module.exports = {
                     if (s.model) lines.push(`   - Model : ${s.model.providerID}/${s.model.id}`);
                 });
                 lines.push('');
-                lines.push(`_Gunakan ${prefix}Sena Byte opencode resume <nomor|session_id>._`);
+                lines.push(`_Gunakan ${prefix}llama opencode resume <nomor|session_id>._`);
             }
             return sendRichCard(context, 'Daftar Sesi OpenCode', lines);
         }
 
-        // Command: .Sena Byte kill [all] / abort / stop
+        // Command: .llama kill [all] / abort / stop
         if (subCmd === 'kill' || subCmd === 'abort' || subCmd === 'stop') {
             const isAll = String(subArgs[0] || '').toLowerCase() === 'all';
             if (isAll) {
@@ -589,7 +589,7 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte mcp / tools / toolsets
+        // Command: .llama mcp / tools / toolsets
         if (subCmd === 'mcp' || subCmd === 'tools' || subCmd === 'toolsets') {
             const mcp = OpencodeBootstrap.mcpSummary();
             const cfg = OpencodeBootstrap.configSummary();
@@ -613,7 +613,7 @@ module.exports = {
             return sendRichCard(context, 'OpenCode MCP & Tools', lines);
         }
 
-        // Command: .Sena Byte providers
+        // Command: .llama providers
         if (subCmd === 'providers') {
             let providers = [];
             try { providers = await OpencodeEngine.client.listProviders(OpencodeBootstrap.paths().workdir); } catch (err) {
@@ -645,7 +645,7 @@ module.exports = {
             return sendRichCard(context, 'Daftar Provider OpenCode', lines);
         }
 
-        // Command: .Sena Byte server
+        // Command: .llama server
         if (subCmd === 'server') {
             let info = null;
             let url = null;
@@ -659,7 +659,7 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte addmodel
+        // Command: .llama addmodel
         if (subCmd === 'addmodel') {
             const providerID = subArgs[0];
             const name = subArgs[1];
@@ -721,14 +721,14 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte editmodel <provider/model> <field> <value>
+        // Command: .llama editmodel <provider/model> <field> <value>
         if (subCmd === 'editmodel') {
             const target = subArgs[0];
             const field = subArgs[1];
             const value = subArgs.slice(2).join(' ').trim();
             const parsed = OpencodeModels.parse(target);
             if (!parsed || !field || !value) {
-                return reply(`*Format:* \`${prefix}Sena Byte opencode editmodel <provider/model> <baseurl|apikey|name> <nilai>\``);
+                return reply(`*Format:* \`${prefix}llama opencode editmodel <provider/model> <baseurl|apikey|name> <nilai>\``);
             }
             const res = OpencodeProviders.editModel({ providerID: parsed.providerID, modelID: parsed.id, field, value });
             if (!res.success) return reply(`*Gagal:* ${res.message}`);
@@ -742,12 +742,12 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte delmodel <provider/model>
+        // Command: .llama delmodel <provider/model>
         if (subCmd === 'delmodel' || subCmd === 'deletemodel' || subCmd === 'rmmodel') {
             const target = subArgs[0];
             const parsed = OpencodeModels.parse(target);
             if (!parsed) {
-                return reply(`*Format:* \`${prefix}Sena Byte opencode delmodel <provider/model>\``);
+                return reply(`*Format:* \`${prefix}llama opencode delmodel <provider/model>\``);
             }
             const res = OpencodeProviders.deleteModel({ providerID: parsed.providerID, modelID: parsed.id });
             if (!res.success) return reply(`*Gagal:* ${res.message}`);
@@ -765,12 +765,12 @@ module.exports = {
             ]);
         }
 
-        // Command: .Sena Byte help
+        // Command: .llama help
         if (subCmd === 'help') {
-            return sendRichCard(context, 'Panduan Lengkap Sena Byte OpenCode', buildOpencodeHelpLines(prefix));
+            return sendRichCard(context, 'Panduan Lengkap Llama OpenCode', buildOpencodeHelpLines(prefix));
         }
 
-        // Default: .Sena Byte status
-        return sendRichCard(context, 'Sena Byte Agent Settings', await buildOpencodeStatusLines(prefix));
+        // Default: .llama status
+        return sendRichCard(context, 'Llama Agent Settings', await buildOpencodeStatusLines(prefix));
     }
 };

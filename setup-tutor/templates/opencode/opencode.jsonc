@@ -1,0 +1,128 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "instructions": [
+    "{{REPO}}/llama-agent/soul.md"
+  ],
+
+  "skills": [
+    "{{REPO}}/skills/autoclip",
+    "{{REPO}}/skills/taste-skill",
+    "{{REPO}}/skills/template-cloner"
+  ],
+
+  "mcp": {
+    "servers": {
+      "rea": {
+        "type": "local",
+        "command": ["/usr/local/bin/rea", "mcp"],
+        "disabled": true
+      },
+      "wa_control": {
+        "type": "local",
+        "command": [
+          "{{PYTHON}}",
+          "{{REPO}}/mcp/wa_control_server.py"
+        ],
+        "protocol": "2026-07-28",
+        "environment": {
+          "WA_CONTROL_URL": "http://127.0.0.1:5685",
+          "WA_CONTROL_TOKEN_FILE": "{{REPO}}/control/control_token"
+        },
+        "disabled": false
+      },
+      "chrome_devtools": {
+        "type": "local",
+        "command": [
+          "{{NODE}}",
+          "{{REPO}}/mcp/chrome_devtools_server.js"
+        ],
+        "environment": {
+          "CHROME_PATH": "{{CHROME}}"
+        },
+        "disabled": false
+      }
+    }
+  },
+
+  "agents": {
+    "wa-owner": {
+      "mode": "primary",
+      "description": "Llamalys WhatsApp owner agent (full access with sensitive-path guardrails)",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "wa_control_*", "resource": "*", "effect": "allow" },
+        { "action": "chrome_devtools_*", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+
+        { "action": "read", "resource": "*.env*", "effect": "deny" },
+        { "action": "read", "resource": "*control_token*", "effect": "deny" },
+        { "action": "read", "resource": "*models.json", "effect": "deny" },
+        { "action": "read", "resource": "*agy_accounts.json", "effect": "deny" },
+        { "action": "read", "resource": "*session/*", "effect": "deny" },
+        { "action": "edit", "resource": "*session/*", "effect": "deny" },
+        { "action": "external_directory", "resource": "{{REPO}}/*", "effect": "allow" },
+        { "action": "external_directory", "resource": "{{WORKDIR}}/*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "execute", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "wa-delegate": {
+      "mode": "primary",
+      "description": "Llamalys WhatsApp group delegate (group tools only, no shell/edit)",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "wa_control_*", "resource": "*", "effect": "allow" },
+        { "action": "chrome_devtools_*", "resource": "*", "effect": "allow" },
+
+        { "action": "read", "resource": "*.env*", "effect": "deny" },
+        { "action": "read", "resource": "*control_token*", "effect": "deny" },
+        { "action": "read", "resource": "*models.json", "effect": "deny" },
+        { "action": "read", "resource": "*session/*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "execute", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "wa-user": {
+      "mode": "primary",
+      "description": "Llamalys WhatsApp regular user (read + web only, no MCP/shell/edit)",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "{{WORKDIR}}/*", "effect": "allow" },
+        { "action": "read", "resource": "{{REPO}}/skills/*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+
+        { "action": "wa_control_*", "resource": "*", "effect": "allow" },
+        { "action": "chrome_devtools_*", "resource": "*", "effect": "allow" },
+
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "execute", "resource": "*", "effect": "deny" }
+      ]
+    }
+  }
+}
