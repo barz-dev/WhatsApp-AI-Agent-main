@@ -27,3 +27,20 @@ Direktori `skills/` adalah repositori *skills* independen milik bot Llama yang b
 2. Letakkan `SKILL.md` (dengan YAML frontmatter `name:` dan `description:`) beserta folder pendukung (`references/`, `scripts/`, `assets/`) di dalamnya.
 3. Tambahkan satu baris ringkasan pada tabel di atas (`skills/skills.md`).
 4. Cek melalui command WhatsApp `/llama skills` — `SkillManager.js` otomatis mendeteksi setiap folder yang memiliki `SKILL.md`.
+
+---
+
+## Skills Eksternal (via `skills.sh`)
+
+Diinstal dengan `npx skills add <repo>` (mode copy, scope project) dari 18 sumber:
+
+`Hmzbo/animation-skills`, `heygen-com/hyperframes`, `remotion-dev/skills`,
+`ww-w-ai/super-video-agent`, `greensock/gsap-skills`, `anthropics/skills`,
+`google/skills`, `openai/skills`, `vercel-labs/agent-skills`, `obra/superpowers`,
+`mattpocock/skills`, `addyosmani/agent-skills`, `nextlevelbuilder/ui-ux-pro-max-skill`,
+`Leonxlnx/taste-skill`, `pbakaus/impeccable`, `cloudflare/security-audit-skill`,
+`VoltAgent/awesome-agent-skills`
+
+Total ±456 skill (animasi/video, GSAP, Remotion, HyperFrames, Claude/GPT/Gemini API,
+Figma, PDF/DOCX/PPTX/XLSX, security audit, code review, TDD, deployment, dll).
+Daftar lengkap beserta commit sumber tercatat di `skills/skills-lock.json`.

@@ -1,0 +1,370 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ww-w.ai/super-video-agent/plan.schema.json",
+  "title": "Super Video Agent plan.json",
+  "type": "object",
+  "required": ["meta", "lines"],
+  "additionalProperties": false,
+  "definitions": {
+    "corner": {
+      "type": "object",
+      "required": ["box"],
+      "additionalProperties": false,
+      "properties": {
+        "box": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "[x0, y0, x1, y1] in canvas px: the corner box the label or logo occupies." },
+        "label": { "type": "string", "description": "The text the corner's own label draws (omit for a logo); it is not reported as an intruder." }
+      }
+    },
+    "pageContract": {
+      "type": "object",
+      "description": "Optional window.__reel declarations a page makes for the tools (not part of plan.json; validate a page dump against #/definitions/pageContract). The engine checks the same shapes and throws on a malformed entry.",
+      "additionalProperties": true,
+      "properties": {
+        "regions": {
+          "type": "array",
+          "description": "Boxes in canvas px that state-checks.mjs --only covers (and reserve) compares. No from/to = the whole film; kind \"overlay\" = an always-on mark (logo, watermark); kind \"reserve\" = a corner box kept clear for a persistent label or logo (Reel.cornerRegions(meta.corners)).",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "box"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "type": "string", "enum": ["key", "label", "overlay", "reserve"] },
+              "text": { "type": "string", "description": "A reserve region's own label text; state-checks.mjs --only reserve does not report it as an intruder." },
+              "box": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "[x0, y0, x1, y1] with x1 > x0 and y1 > y0." },
+              "outline": { "type": "number", "minimum": 0, "description": "Outline width in px, added around the box when it is compared." },
+              "from": { "type": "number" },
+              "to": { "type": "number" }
+            }
+          }
+        },
+        "holds": {
+          "type": "array",
+          "description": "Intentional slow-motion or hold spans: review does not flag dead air inside them.",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "number" },
+              "to": { "type": "number" },
+              "id": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "captionFonts": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "CSS font-family list per language tag; \"*\" is the fallback."
+        },
+        "langSpans": {
+          "type": "array",
+          "description": "Seconds where the picture draws language-dependent text. in \"layer\" (default): the caption layer draws it. in \"scene\": the text is inside the 3D picture, so a dub needs its own picture render for the span.",
+          "items": {
+            "type": "object",
+            "required": ["start", "end"],
+            "additionalProperties": false,
+            "properties": {
+              "start": { "type": "number" },
+              "end": { "type": "number" },
+              "in": { "type": "string", "enum": ["layer", "scene"] }
+            }
+          }
+        }
+      }
+    },
+    "sfxCue": {
+      "type": "object",
+      "description": "An entry of the page's SFX_CUES. window.__reel.sfxStems(sampleRate) renders only cues flagged card: true (every cue when none is flagged), so a film with a thousand cues does not hand a thousand stems to sfx-cards.mjs.",
+      "required": ["kind", "at"],
+      "properties": {
+        "kind": { "type": "string" },
+        "at": { "type": "number" },
+        "id": { "type": "string" },
+        "card": { "type": "boolean", "description": "true: this cue has a sound card (sound-cards.json) and its stem is measured." }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["say", "fish", "elevenlabs", "typecast", "file", "none", "qwen3", "melotts", "fishspeech"]
+        },
+        "emotion": {
+          "type": "string",
+          "enum": ["normal", "happy", "sad", "angry", "whisper", "toneup", "tonedown"],
+          "description": "typecast: emotion preset for the whole voice, default normal. ? and ! never change it; the model reads them from the text."
+        },
+        "emotionIntensity": { "type": "number", "minimum": 0, "maximum": 2, "description": "typecast: emotion_intensity (default 1)." },
+        "removeSilenceMs": { "type": "integer", "minimum": 0, "maximum": 1000, "description": "typecast: cap detected silence at this retained duration. Omit to disable. For existing audio, use audio-edit.mjs locally instead of regenerating." },
+        "voiceId": { "type": "string" },
+        "cut": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Margins of the per-line cut of a joined request (seconds); defaults in scripts/lib/line-split.mjs DEFAULT_CUT.",
+          "properties": {
+            "headKeepSec": { "type": "number", "minimum": 0, "description": "A clip starts this long before its first word (default 0.1)." },
+            "minTailSec": { "type": "number", "minimum": 0, "description": "A clip ends at least this long after its last word when the gap allows (default 0.2)." },
+            "maxTailSec": { "type": "number", "minimum": 0, "description": "A clip ends at most this long after its last word (default 0.6)." },
+            "guardSec": { "type": "number", "minimum": 0, "description": "A clip stops this long before the next line's first word (default 0.02)." },
+            "fadeInSec": { "type": "number", "minimum": 0, "description": "Fade-in at the head (default 0.02)." },
+            "fadeOutSec": { "type": "number", "minimum": 0, "description": "Fade-out at the cut (default 0.03)." }
+          }
+        },
+        "rate": { "type": "number", "exclusiveMinimum": 0, "description": "Speech speed (ffmpeg atempo, 0.8-1.3). Unset on a 9:16 film: 1.1." },
+        "model": {
+          "type": "string",
+          "description": "qwen3: Qwen3-TTS model id, e.g. Qwen/Qwen3-TTS-12Hz-0.6B-Base (default: env SVA_QWEN3_MODEL, else Qwen/Qwen3-TTS-12Hz-1.7B-Base). elevenlabs: model_id (default eleven_multilingual_v2; eleven_v3 and eleven_v4 read [tag] audio tags). fish: model header (default s2.1-pro-free, no charge while Fish Audio offers it, announced through 2026-11-30; s2.1-pro is the paid twin; S2 models read [tag] expression tags)."
+        },
+        "phonemeTags": {
+          "type": "boolean",
+          "description": "Set true only when the engine and model read SSML <phoneme alphabet=\"ipa\"> tags; meta.pronounce entries with `ipa` are then sent as tags. Otherwise their `say` is used."
+        },
+        "refAudio": {
+          "type": "string",
+          "description": "qwen3/fishspeech: reference voice clip to clone. Absolute, or relative to the reel dir."
+        },
+        "refText": {
+          "type": "string",
+          "description": "qwen3/fishspeech: transcript of refAudio (required alongside it)."
+        },
+        "refTokens": {
+          "type": "string",
+          "description": "fishspeech only: pre-encoded prompt tokens (.npy) for the reference voice. Absolute, or relative to the reel dir."
+        },
+        "budgetSec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "qwen3 only: per-line generation time budget in seconds before keeping the best candidate."
+        },
+        "delivery": {
+          "type": "string",
+          "enum": ["none", "confident", "determined", "excited", "calm", "proud", "hopeful", "happy", "sad", "nervous", "curious", "surprised", "grateful", "serious", "warm", "sarcastic", "annoyed"],
+          "description": "One delivery for the whole film: this emotion mark is applied to every line's spoken text, unless that line's `say` already carries its own emotion mark. Translated by each provider like any other mark (references/voice.md \"Delivery marks\"). \"none\" turns off any default delivery a provider would otherwise apply (e.g. fish + 9:16)."
+        },
+        "levelLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Level every synthesized line to -16 LUFS integrated (true peak <= -1.5 dBTP) before narration.wav/timings.json are built, so lines don't jump in loudness. false turns this off."
+        }
+      }
+    }
+  },
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "filmKey": { "type": "string", "minLength": 1, "description": "Seeds this film's sound kit: the page calls ReelAudio.setFilmKey(meta.filmKey || meta.title || meta.id). Two films with the same key sound alike." },
+        "id": { "type": "string", "minLength": 1, "description": "The film's own id; the page's last-resort ReelAudio film key after meta.filmKey and meta.title." },
+        "lang": { "type": "string", "default": "ko-KR", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+        "ratio": { "type": "string", "enum": ["9:16", "1:1", "16:9", "4:5"] },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60, "default": 30 },
+        "look": { "type": "string", "enum": ["2d", "3d"], "default": "2d", "description": "Informational: the film's visual style. Not read by any check." },
+        "cast": { "type": "string", "minLength": 1, "description": "Reusable cast JSON path, relative to this plan directory or absolute. Speaker language voices live only there." },
+        "voice": { "$ref": "#/definitions/voice" },
+        "pronounce": { "type": "object", "description": "Pronunciation dictionary: {\"<word>\": {\"say\": \"<respelling or replacement>\", \"ipa\": \"<IPA>\"}}. Applied to spoken text only; captions keep `text`. A line's entries override meta.pronounce. See references/readout.md." },
+        "gapMs": { "type": "integer", "minimum": 0, "default": 700, "description": "Silence after a line that has no pauseAfterMs of its own. Fast live commentary (sports play-by-play) uses about 250 together with a lower minBreathMs." },
+        "minBreathMs": { "type": "integer", "minimum": 0, "default": 500, "description": "Shortest silence kept after a line, in ms; a shorter gapMs or pauseAfterMs is raised to it. Default 500. Fast live commentary (sports play-by-play) uses about 200." },
+        "tailSec": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.4,
+          "description": "Trailing silence in seconds after the last line, e.g. to keep a wordless end card. Default 0.4."
+        },
+        "lead": {
+          "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "boolean", "enum": [true] }],
+          "description": "Opening before the first story line, in seconds; true = 3 s; absent = no lead. Every story line starts that much later and timings.json records `lead`. The lead must carry sound: a music bed from t=0 (meta.sound.bed), a sound cue inside it, an opening line marked `lead: true`, or sound the page makes itself (meta.sound.page) (validate-plan.mjs fails a lead with none)."
+        },
+        "corners": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only for a film with a persistent label or logo in one or more of the four corners: each corner it uses (tl, tr, bl, br) and the box it occupies in canvas px. The page keeps these boxes clear from the first build (Reel.cornerRegions(meta.corners) gives the page's regions of kind \"reserve\"); state-checks.mjs --only reserve reports picture text inside one. See references/pipeline.md \"Corner reserve\".",
+          "properties": {
+            "tl": { "$ref": "#/definitions/corner" },
+            "tr": { "$ref": "#/definitions/corner" },
+            "bl": { "$ref": "#/definitions/corner" },
+            "br": { "$ref": "#/definitions/corner" }
+          }
+        },
+        "overlay": {
+          "type": "object",
+          "description": "Free-form overlay text for this language (titles, stickers, end card), read by the page's own code — a dub's dub/<code>/plan.json carries its language's copy. No tool reads it; keys are the film's own."
+        },
+        "distribution": {
+          "type": "string",
+          "enum": ["personal", "public"],
+          "default": "public",
+          "description": "\"personal\" allows fetching non-commercialSafe library assets without --allow-personal-scope (design.md §2.5)."
+        },
+        "sound": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bed": { "type": "boolean", "description": "true when the page's music bed plays from t=0. It counts as the lead's sound (meta.lead)." },
+            "page": { "type": "boolean", "description": "true when the page itself makes sound inside the lead (its SFX_CUES kit or custom cues, or its own sound path with sync marks). It counts as the lead's sound (meta.lead); cue-check.mjs --page lists the page's marks with their times." },
+            "fadeOutSec": { "type": "number", "minimum": 0, "description": "Final bed fade in seconds, default 0.03. Set 0 only for a deliberate hard cut." },
+            "sfxDuckDb": { "type": "number", "default": -2.5, "description": "Gain (dB) applied to library cue sounds while a narration line speaks, 0.8 s ramps, narration gaps under 1.5 s stay ducked (references/sound.md \"Mix\"); 0 turns ducking off. The music bed keeps its own -10dB duck." }
+          }
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "CSS font-family lists by use: a language tag (\"ko\", \"ja-JP\"), \"caption\", \"body\", \"default\". state-checks.mjs --only langglyphs reads a language's list as the page's captionFonts[lang], then captionFonts[\"*\"], then this object's [lang], caption, body, default."
+        },
+        "motifs": { "type": "array", "items": { "type": "string" } },
+        "boilHz": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "footage": {
+      "type": "array",
+      "description": "Real camera clips the page draws as a layer (references/pipeline.md \"Footage spans\"). The page resolves them with Reel.footageSpans(plan.footage, timings, fps) into window.__reel.footage and draws each frame from await Reel.footageFrame(id, t); frames are decoded by the native renderer (SVA_RENDERER=native).",
+      "items": {
+        "type": "object",
+        "required": ["id", "src"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "src": { "type": "string", "minLength": 1, "description": "The video file, relative to the reel folder (or absolute)." },
+          "in": { "type": "number", "minimum": 0, "description": "Source seconds of the span's first frame (default 0); a freeze holds this frame." },
+          "out": { "type": "number", "minimum": 0, "description": "Source seconds where the span ends; its film length is (out - in) / speed." },
+          "dur": { "type": "number", "exclusiveMinimum": 0, "description": "Film seconds the span lasts (a freeze needs dur or line)." },
+          "at": { "type": "number", "minimum": 0, "description": "Film seconds where the span starts." },
+          "line": { "type": "string", "minLength": 1, "description": "A voice/timings.json line id: the span starts at that line's start (+ offset) and, without dur or out, lasts to its end." },
+          "offset": { "type": "number", "description": "Seconds added to the line's start." },
+          "speed": { "type": "number", "exclusiveMinimum": 0, "description": "Playback speed (default 1; 0.5 = slow motion, each source frame shown twice)." },
+          "freeze": { "type": "boolean", "description": "Hold the frame at in for the span's length." },
+          "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Decode size [width, height] in px (default: the source with its long side at most the frame's long side)." },
+          "filter": { "type": "string", "minLength": 1, "description": "An ffmpeg video filter chain applied while decoding, e.g. a colour grade \"eq=saturation=1.1\"." },
+          "audio": {
+            "oneOf": [
+              { "type": "boolean", "enum": [false] },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "gainDb": { "type": "number", "description": "Added to the field audio's level." },
+                  "lufs": { "type": "number", "description": "Bring the span's field audio to this integrated loudness (measured over the span) before gainDb; absent keeps the source level." },
+                  "stretch": { "type": "boolean", "description": "At a speed other than 1, play the sound slowed or sped by the same factor (otherwise that span is silent)." },
+                  "fadeInSec": { "type": "number", "minimum": 0 },
+                  "fadeOutSec": { "type": "number", "minimum": 0 }
+                }
+              }
+            ],
+            "description": "The span's field audio: false mutes it. A speed-1 span plays its source sound in sync; a freeze is silent."
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1, "description": "The caption. A \\n forces a caption line break; the voice reads it as a space (or reads say). A standalone \"|\" token forces a caption-chunk break (reel-engine.js captionChunks) — never spoken, never shown; validate-plan.mjs rejects \"||\" or a leading/trailing \"|\"." },
+          "say": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional spoken-form override for TTS (e.g. '엠씨피' for 'MCP'). May carry delivery marks in curly braces (e.g. {confident}, {pause}); each provider translates them into its own model tags or drops them (references/voice.md \"Delivery marks\"). Captions and timings.json `text` always show `text`; voice.mjs synthesizes `say ?? text`. validate-plan.mjs warns when `say` still differs from `text` after numbers, pronounce respellings, punctuation and marks are folded (character error rate > 0.3): a say left from an older text. Write the reason in `sayWhy` when it differs on purpose."
+          },
+          "sayWhy": { "type": "string", "minLength": 1, "description": "Why `say` differs from `text` on purpose (e.g. \"brand name read by letter\"). Never spoken or shown; validate-plan.mjs leaves a line with a sayWhy out of its stale-say warning." },
+          "pauseBeforeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Silence before this line in ms, after the previous line's pause: the picture plays this long before the line starts (first line: after the head). Recorded in timings.json as pauseBeforeSec."
+          },
+          "notes": {
+            "type": "array",
+            "description": "Corner notes drawn in the caption step (Reel.cornerNotes): wording from this plan's line, timing from this language's word times.",
+            "items": {
+              "type": "object",
+              "required": ["at", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "at": { "type": "string", "pattern": "^(start|word:.+)$", "description": "\"start\" | \"word:<text>\" — the first word of the line that contains <text>." },
+                "text": { "type": "string", "minLength": 1 },
+                "corner": { "type": "string", "enum": ["tl", "tr", "bl", "br"], "description": "Default \"tr\"." },
+                "holdSec": { "type": "number", "exclusiveMinimum": 0, "description": "How long the note stays, default 3.5." }
+              }
+            }
+          },
+          "lead": { "type": "boolean", "description": "true marks an opening line spoken inside the lead (meta.lead). Lead lines are the first lines of the plan; the story starts after the lead." },
+          "lang": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "BCP 47 language of this line when it differs from meta.lang (e.g. \"en\" for an English greeting inside a Korean film). The line's voice is made in that language (Typecast: its `language` code; tag providers get it where they take one), the speech-to-text check transcribes it in that language, its built-in read-out respellings and caption break rules are that language's (references/voice.md \"A line in another language\")."
+          },
+          "pauseAfterMs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Silence after this line in ms, overriding meta.gapMs: a designated silence. It is kept as written (raised only to meta.minBreathMs) and no dub or retake fit slows a line to shrink it; lines without it get meta.gapMs. About 400 when the next line continues the same sentence or thought, meta.gapMs (700) for a new point, about 1000 at a scene or topic change."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2,
+            "description": "This line's speech speed, replacing meta.voice.rate for it (e.g. 2 for a deliberately rushed list)."
+          },
+          "emotion": {
+            "type": "string",
+            "enum": ["normal", "happy", "sad", "angry", "whisper", "toneup", "tonedown"],
+            "description": "typecast only: this line's emotion preset when it differs from the voice's. The line is made in its own request, outside the one-read batch. Providers with inline tags take an {emotion} mark in `say` instead (references/voice.md)."
+          },
+          "speaker": { "type": "string", "minLength": 1, "description": "Speaker ID in meta.cast. Resolve the voice from that speaker and this line language." },
+          "voice": {
+            "$ref": "#/definitions/voice",
+            "description": "This line's own voice, for a film with several speakers: any meta.voice keys, merged over meta.voice for this line (line keys win). Works the same in dub/<code>/plan.json. timings.json records each line's resolved provider and voiceId."
+          },
+          "pronounce": { "type": "object", "description": "Pronunciation dictionary: {\"<word>\": {\"say\": \"<respelling or replacement>\", \"ipa\": \"<IPA>\"}}. Applied to spoken text only; captions keep `text`. A line's entries override meta.pronounce. See references/readout.md." },
+          "visual": { "type": "string" },
+          "emphasis": { "type": "array", "items": { "type": "string" } },
+          "cues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["asset", "at"],
+              "additionalProperties": false,
+              "properties": {
+                "asset": { "type": "string", "minLength": 1, "description": "Library asset id (scripts/lib/library.mjs)." },
+                "at": {
+                  "type": "string",
+                  "pattern": "^(start|end|word:.+)$",
+                  "description": "\"start\" | \"end\" | \"word:<text>\" — the first word of the line's caption that contains <text>."
+                },
+                "offsetMs": { "type": "integer", "description": "Shift from `at`, in ms. May be negative." },
+                "gainDb": { "type": "number", "description": "Sound gain in dB, applied after peak-normalizing the clip to -6 dBFS." },
+                "maxSec": { "type": "number", "exclusiveMinimum": 0, "description": "Trim the clip to this many seconds; default is the clip's own length." },
+                "play": {
+                  "type": "string",
+                  "enum": ["sound", "picture", "both"],
+                  "description": "Default: \"sound\" for role sfx, \"both\" for role reaction."
+                },
+                "fadeInSec": { "type": "number", "minimum": 0, "description": "Fade-in length in seconds; default none." },
+                "fadeOutSec": { "type": "number", "minimum": 0, "description": "Fade-out length in seconds; default 0.03, or 0.6 (at most half the cue) with endsAtCut." },
+                "endsAtCut": { "type": "boolean", "description": "The cue's sound ends at a picture cut: its default fade-out is 0.6 s." },
+                "track": { "type": "string", "minLength": 1, "description": "Cues on one track can crossfade (crossfadeSec)." },
+                "crossfadeSec": { "type": "number", "exclusiveMinimum": 0, "description": "With a track: this cue runs this long past the start of the next cue on the track and fades out over it while that cue fades in." }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
