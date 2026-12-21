@@ -17,7 +17,7 @@ Dokumentasi resmi untuk mendirikan dan mengonfigurasi **LlamalysAgent**: bot Wha
 ## File Pendukung
 
 - [SOUL.md](SOUL.md) dan [READY_TO_USE_SOUL.md](READY_TO_USE_SOUL.md): persona sistem siap pakai.
-- [setup.sh](setup.sh): installer otomatis (dependensi OS, Node, Chrome, MCP, OpenCode, systemd bot).
+- [setup.sh](setup.sh): installer otomatis (dependensi OS, Node, Chrome, MCP, OpenCode, lalu service bot via systemd atau pm2 di container).
 - [templates/opencode/opencode.jsonc](templates/opencode/opencode.jsonc): template project config OpenCode + permission agent.
 - [templates/llamalys-bot.service](templates/llamalys-bot.service): unit systemd untuk bot WhatsApp.
 

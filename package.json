@@ -15,7 +15,7 @@
         "opencode",
         "whatsapp-bot"
     ],
-    "author": "Stenly Christian",
+    "author": "barz",
     "license": "MIT",
     "dependencies": {
         "@adiwajshing/keyed-db": "^0.2.4",

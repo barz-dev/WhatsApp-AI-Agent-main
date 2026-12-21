@@ -68,17 +68,19 @@ Sesi WhatsApp disimpan di folder `session/`. Jika sesi dicabut (401), folder dip
 
 ## 4. Menjalankan Bot Sebagai Daemon
 
-### systemd (dipakai `setup.sh`):
+### systemd (kalau tersedia):
 ```bash
 sudo systemctl start llamalys-bot
 sudo systemctl status llamalys-bot
 journalctl -u llamalys-bot -f
 ```
 
-### PM2 (alternatif):
+### PM2 (fallback otomatis di container/Pterodactyl tanpa systemd):
 ```bash
-sudo npm install -g pm2
-pm2 start index.js --name "llamalys-bot"
+sudo npm install -g pm2      # kalau belum ada
+pm2 start index.js --name sena-byte
 pm2 save
-pm2 startup
+pm2 status
+pm2 logs sena-byte
 ```
+Catatan: `pm2 startup` butuh systemd - di container biarkan saja, cukup `pm2 save` (panel akan restore prosesnya saat restart).

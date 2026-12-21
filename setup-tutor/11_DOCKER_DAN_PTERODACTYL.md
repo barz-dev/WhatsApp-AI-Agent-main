@@ -48,7 +48,7 @@ rm -rf session data
 
 ## 2. Pterodactyl / Pelican
 
-Pterodactyl **bisa** dipakai, tetapi **bukan dengan egg Node.js bawaan** dan **`setup.sh` tidak bisa dijalankan di dalam container** (tidak ada root/apt/systemd).
+Pterodactyl **bisa** dipakai dengan egg Node.js. `setup.sh` sekarang **mendukung container**: kalau `systemd` tidak berjalan, bot otomatis dikelola lewat **pm2** (`sena-byte`). Kalau kamu punya root/apt di container (seperti panel BARZ VPS), dependensi OS tetap bisa dipasang otomatis.
 
 ### Yang harus disediakan image
 
@@ -99,7 +99,7 @@ docker push ghcr.io/USERNAME/llamalys-opencode:latest
 
 ### Batasan Pterodactyl
 
-- Tidak ada `sudo`, `apt`, `systemctl`, atau `pm2` di dalam container.
+- Tergantung egg/container: biasanya **tanpa systemd** (bot jalan lewat pm2), kadang tanpa `sudo`/`apt` juga. `setup.sh` mendeteksi ini otomatis.
 - Semua data persisten harus di `/home/container` (volume panel).
 - Jika console panel tidak meneruskan stdin ke proses, tetap bisa pairing dengan `PAIRING_NUMBER` karena yang perlu diketik hanya kode di HP, bukan di console.
 - Admin grup WhatsApp tetap diperlukan untuk fitur moderasi grup (mute, tagall, foto grup, buka/tutup grup).

@@ -102,7 +102,7 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 | [07. Maintenance & Troubleshooting](setup-tutor/07_MAINTENANCE_LOGS_DAN_TROUBLESHOOTING.md) | Logs, diagnostics, admin commands, common issues. |
 | [09. Setup OpenCode Engine](setup-tutor/09_SETUP_OPENCODE_ENGINE.md) | Shared service, SSE, auto-bootstrap, models, commands, troubleshooting. |
 | [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with Llama persona and moderation rules. |
-| [One-Click Installer](setup-tutor/setup.sh) | Automated installer for dependencies, OpenCode, systemd, MCP. |
+| [One-Click Installer](setup-tutor/setup.sh) | Automated installer for dependencies, OpenCode, systemd/pm2 service, MCP. |
 
 ---
 

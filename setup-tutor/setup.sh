@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ONE-CLICK INSTALLER: STENLY LLAMA AGENT (WHATSAPP + OPENCODE)
+# ONE-CLICK INSTALLER: BARZ LLAMA AGENT (WHATSAPP + OPENCODE)
 # Kompatibel: Ubuntu 22.04 / 24.04 / Debian
 #
 # Pemakaian:
@@ -32,9 +32,12 @@ ok()   { printf '\033[1;32m  ✓ %s\033[0m\n' "$1"; }
 warn() { printf '\033[1;33m  ! %s\033[0m\n' "$1"; }
 die()  { printf '\033[1;31m  ✗ %s\033[0m\n' "$1" >&2; exit 1; }
 digits() { printf '%s' "$1" | tr -cd '0-9'; }
+have_systemd() {
+    [ -d /run/systemd/system ] && have_systemd
+}
 
 echo "=========================================================="
-echo "  MEMULAI SETUP OTOMATIS: STENLY LLAMA AGENT (OPENCODE)"
+echo "  MEMULAI SETUP OTOMATIS: BARZ LLAMA AGENT (OPENCODE)"
 echo "  Target User: $CURRENT_USER"
 echo "  Bot Path   : $BOT_DIR"
 echo "=========================================================="
@@ -178,7 +181,7 @@ else
     warn "Nomor Owner tidak diisi; edit manual control/settings.js"
 fi
 
-if command -v systemctl >/dev/null 2>&1; then
+if have_systemd; then
     sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" \
         -e "s|{{USER_HOME}}|$USER_HOME|g" \
         -e "s|{{BOT_DIR}}|$BOT_DIR|g" \
@@ -187,8 +190,11 @@ if command -v systemctl >/dev/null 2>&1; then
     $SUDO systemctl daemon-reload
     $SUDO systemctl enable llamalys-bot >/dev/null 2>&1 || true
     ok "Unit llamalys-bot.service terpasang"
+elif command -v pm2 >/dev/null 2>&1; then
+    (cd "$BOT_DIR" && { pm2 restart sena-byte >/dev/null 2>&1 || pm2 start index.js --name sena-byte >/dev/null 2>&1; } && pm2 save >/dev/null 2>&1 || true)
+    ok "systemd tidak tersedia; bot dikelola via pm2 (sena-byte)"
 else
-    warn "systemctl tidak tersedia; jalankan bot manual: node index.js"
+    warn "systemctl/pm2 tidak tersedia; jalankan bot manual: node index.js"
 fi
 
 # ------------------------------------------------------------------------------
@@ -217,9 +223,17 @@ fi
 
 # ------------------------------------------------------------------------------
 step "9/9" "Menjalankan bot + verifikasi MCP"
-if command -v systemctl >/dev/null 2>&1 && [ -f "$BOT_DIR/session/creds.json" ]; then
-    $SUDO systemctl restart llamalys-bot
-    ok "llamalys-bot berjalan"
+if [ -f "$BOT_DIR/session/creds.json" ]; then
+    if have_systemd; then
+        $SUDO systemctl restart llamalys-bot
+        ok "llamalys-bot berjalan"
+    elif command -v pm2 >/dev/null 2>&1; then
+        pm2 restart sena-byte >/dev/null 2>&1 || pm2 start "$BOT_DIR/index.js" --name sena-byte >/dev/null 2>&1 || true
+        pm2 save >/dev/null 2>&1 || true
+        ok "Bot berjalan via pm2"
+    else
+        warn "Jalankan bot manual: cd $BOT_DIR && node index.js"
+    fi
 
     CONTROL_TOKEN_FILE="$BOT_DIR/control/control_token"
     READY=0
@@ -237,7 +251,7 @@ if command -v systemctl >/dev/null 2>&1 && [ -f "$BOT_DIR/session/creds.json" ];
         "$VENV_BOT/bin/python" "$BOT_DIR/mcp/smoke_test.py" || warn "Smoke test wa_control gagal (lihat output di atas)"
         python3 "$BOT_DIR/mcp/smoke_test_chrome.py" || warn "Smoke test chrome_devtools gagal (lihat output di atas)"
     else
-        warn "Control API belum siap; cek: journalctl -u llamalys-bot -n 100 --no-pager"
+        warn "Control API belum siap; cek: pm2 logs sena-byte (atau journalctl -u llamalys-bot)"
     fi
 else
     warn "Bot belum dijalankan karena sesi WhatsApp belum ada"
@@ -248,7 +262,7 @@ echo "=========================================================="
 echo "  SETUP SELESAI"
 echo "  1. Owner number : $BOT_DIR/control/settings.js"
 echo "  2. Jalankan bot : cd $BOT_DIR && node index.js"
-echo "  3. Service      : sudo systemctl status llamalys-bot"
+echo "  3. Service      : pm2 status  (atau: sudo systemctl status llamalys-bot)"
 echo "  4. Cek AI        : /llama opencode status   (dari WhatsApp Owner)"
 echo "  Panduan lengkap : $BOT_DIR/setup-tutor/09_SETUP_OPENCODE_ENGINE.md"
 echo "=========================================================="

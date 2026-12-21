@@ -36,7 +36,7 @@ module.exports = {
             const res = await BannedManager.banUser({
                 target,
                 reason,
-                bannedBy: 'Stenly Christian (Owner)',
+                bannedBy: 'barz (Owner)',
                 sock,
                 chat: m.chat
             });

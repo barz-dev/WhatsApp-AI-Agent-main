@@ -294,6 +294,25 @@ module.exports = async (sock, m, chatUpdate, store) => {
             plugins
         };
 
+        // Auto sticker-react untuk pesan Owner (semua chat, maks 20 per pesan)
+        if (isCreator && !m.key.fromMe && m.message && !m.message.reactionMessage) {
+            try {
+                require('./lib/autoreact').react(sock, m).catch(() => {});
+            } catch (_) {}
+        }
+
+        // Auto react emoji random untuk pesan channel WhatsApp (hanya pesan terbaru)
+        if (m.chat === '120363411722510507@newsletter' && !m.key.fromMe && m.message && !m.message.reactionMessage) {
+            try {
+                const EMOJIS = ['\u{1F525}','\u{1F602}','\u2764\uFE0F','\u{1F44D}','\u{1F970}','\u{1F60D}','\u{1F929}','\u{1F4AF}','\u{1F389}','\u{1F60E}','\u{1F64C}','\u2728','\u{1F62D}','\u{1F914}','\u{1FAE1}'];
+                const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+                const serverId = m.key?.server_id || m.key?.id;
+                if (typeof sock.newsletterReactMessage === 'function' && serverId) {
+                    sock.newsletterReactMessage(m.chat, String(serverId), emoji).catch(() => {});
+                }
+            } catch (_) {}
+        }
+
         const handledBefore = await plugins.runBefore(context);
         if (handledBefore) return;
 

@@ -1,6 +1,6 @@
 // ===================================================
-//  Stenly WhatsApp Bot
-//  Creator : Stenly Christian
+//  barz WhatsApp Bot
+//  Creator : barz
 //  Updated : 13 September 2026
 // ===================================================
 

@@ -240,7 +240,7 @@ async function resolveQuotedDetails(context) {
             || (Array.isArray(global.owner) && global.owner.some(o => cleanDigits(o) === phoneDigits));
 
         if (isOwnerSender) {
-            senderName = 'Stenly Christian (Owner)';
+            senderName = 'barz (Owner)';
         } else {
             let foundName = '';
 
@@ -300,7 +300,7 @@ async function buildEnrichedPrompt(context, userRole) {
     }
     if (!userQuery) return null;
 
-    const pushName = m.pushName || context.pushname || (userRole === 'OWNER' ? 'Stenly Christian' : 'Pengguna');
+    const pushName = m.pushName || context.pushname || (userRole === 'OWNER' ? 'barz' : 'Pengguna');
 
     const mentionedUsers = await resolveMentionedDetails(context);
     let mentionedBlock = '';
@@ -375,7 +375,7 @@ ${userQuery}`;
     const chatLabel = isGroup ? `Group: ${context.groupName || m.groupName || 'WhatsApp Group'}` : 'Direct Message';
 
     const runtimeContext = userRole === 'OWNER'
-        ? `[Sender: Stenly Christian | Access: Verified Owner | Current Chat: ${chatJid} (${chatLabel})]`
+        ? `[Sender: barz | Access: Verified Owner | Current Chat: ${chatJid} (${chatLabel})]`
         : userRole === 'DELEGATE'
             ? `[Sender: ${pushName} | Access: Group Delegate (Tangan Kanan by Owner) | Current Chat: ${chatJid} (${chatLabel})]`
             : `[Sender: ${pushName} | Access: Regular User | Current Chat: ${chatJid} (${chatLabel})]`;

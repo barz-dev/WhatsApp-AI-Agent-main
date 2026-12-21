@@ -10,7 +10,7 @@ module.exports = {
     run: async (context) => {
         const { sock, m, botDev, botName, prefix, thumb } = context;
         const github = context.github || global.github || global.githubAccount || "https://github.com/glarceny";
-        const portfolio = context.portfolio || global.portfolio || global.portofolio || global.porto || "https://stenlyx.me";
+        const portfolio = context.portfolio || global.portfolio || global.portofolio || global.porto || "https://barzx.me";
         const message = generateWAMessageFromContent(m.chat, {
             buttonsMessage: {
                 buttons: [{

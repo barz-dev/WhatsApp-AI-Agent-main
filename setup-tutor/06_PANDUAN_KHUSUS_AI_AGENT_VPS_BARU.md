@@ -36,7 +36,7 @@ Script ini akan:
 - Membuat `~/venv-bot` + dependensi MCP Python.
 - Memasang dependensi npm di root dan `mcp/chrome-devtools`.
 - Mendeteksi/memasang OpenCode, menyalakan service, dan membuat project config.
-- Memasang unit systemd `llamalys-bot.service`.
+- Memasang unit systemd `llamalys-bot.service` - atau otomatis fallback ke **pm2** kalau container tanpa systemd (Pterodactyl/PRoot).
 
 ### Langkah 3: Verifikasi OpenCode
 ```bash
@@ -71,6 +71,10 @@ Setelah log menampilkan `==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <==`, hentikan 
 ```bash
 sudo systemctl start llamalys-bot
 sudo systemctl status llamalys-bot
+
+# tanpa systemd (container/Pterodactyl):
+pm2 start index.js --name sena-byte && pm2 save
+pm2 status
 ```
 
 ### Langkah 7: Pengujian Operasional

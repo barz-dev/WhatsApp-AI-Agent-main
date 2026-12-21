@@ -16,7 +16,7 @@ Log bot menampilkan inisialisasi engine, pemanggilan MCP tools oleh agent, duras
 ### B. Memantau Log Bot WhatsApp (Frontend Baileys)
 Jika menggunakan PM2:
 ```bash
-pm2 logs stenly-whatsapp-bot
+pm2 logs barz-whatsapp-bot
 ```
 Atau jika dijalankan langsung di background:
 ```bash
@@ -27,7 +27,7 @@ tail -f output.log
 
 ## 2. Perintah Administrasi Llama di Chat WhatsApp
 
-Sebagai Owner (Stenly Christian), Anda dapat mengirimkan perintah kontrol langsung di WhatsApp (baik di DM maupun di grup):
+Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsApp (baik di DM maupun di grup):
 
 - `.llama on`: Mengaktifkan respons agent Llama.
 - `.llama off`: Menonaktifkan sementara agent Llama (bot Baileys tetap aktif, tetapi Llama tidak merespons chat).
@@ -157,6 +157,8 @@ Sebagai Owner (Stenly Christian), Anda dapat mengirimkan perintah kontrol langsu
 - Jika muncul `PAIRING CODE`, masukkan kode di WhatsApp nomor bot. Jika tidak, restart service:
   ```bash
   systemctl restart llamalys-bot
+  # atau pm2 (container):
+  pm2 restart sena-byte
   ```
 
 ### Koneksi 2: Pesan “Anda mengirim/menerima pesan di edit” berulang
