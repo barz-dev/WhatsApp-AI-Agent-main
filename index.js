@@ -227,7 +227,7 @@ async function connectToWhatsApp() {
                     if (msgId && msgId.startsWith('BAE5') && msgId.length === 16) continue;
                     if (msgId && msgId.startsWith('Stenly')) continue;
 
-                    require("./stenly")(sock, m, { messages, type }, store);
+                    require("./sena")(sock, m, { messages, type }, store);
                 }
             } catch (e) {
                 console.error("[UPSERT ERROR]:", e);
@@ -249,9 +249,9 @@ async function connectToWhatsApp() {
                 }
                 console.log(chalk.green("==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <=="));
                 try {
-                    require('./stenly');
+                    require('./sena');
                 } catch (e) {
-                    console.error("Gagal load stenly:", e);
+                    console.error("Gagal load sena:", e);
                 }
                 try {
                     const { startScheduleWatcher } = require('./lib/group_manager');

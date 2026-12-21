@@ -226,7 +226,7 @@ LlamalysAgent/
 │   └── template-cloner/                 # TemplateSpec v2 cloner skill
 ├── CHANGELOG.md                         # Release notes
 ├── index.js                             # Baileys socket connection & reconnect lifecycle
-├── stenly.js                            # Message dispatcher & command router
+├── sena.js                            # Message dispatcher & command router
 └── package.json                         # Project manifest (v0.8.0)
 ```
 

@@ -84,6 +84,57 @@ function detectMediaNode(rawMessage) {
         };
     }
 
+    if (content.videoMessage) {
+        return {
+            type: 'video',
+            baileysType: 'video',
+            node: content.videoMessage,
+            mimetype: content.videoMessage.mimetype || 'video/mp4',
+            fileName: null
+        };
+    }
+
+    if (content.stickerMessage) {
+        return {
+            type: 'sticker',
+            baileysType: 'sticker',
+            node: content.stickerMessage,
+            mimetype: content.stickerMessage.mimetype || 'image/webp',
+            fileName: null
+        };
+    }
+
+    if (content.contactMessage) {
+        return {
+            type: 'contact',
+            baileysType: 'contact',
+            node: content.contactMessage,
+            mimetype: 'text/vcard',
+            fileName: content.contactMessage.displayName || 'contact.vcf'
+        };
+    }
+
+    if (content.contactsArrayMessage) {
+        return {
+            type: 'contact',
+            baileysType: 'contact',
+            node: content.contactsArrayMessage,
+            mimetype: 'text/vcard',
+            fileName: 'contacts.vcf'
+        };
+    }
+
+    const pollNode = content.pollCreationMessage || content.pollCreationMessageV2 || content.pollCreationMessageV3;
+    if (pollNode) {
+        return {
+            type: 'poll',
+            baileysType: 'poll',
+            node: pollNode,
+            mimetype: 'text/plain',
+            fileName: 'poll.txt'
+        };
+    }
+
     // Support direct m.msg when unwrapped by smsg
     const mtype = rawMessage?.mtype || '';
     if (mtype === 'imageMessage' && rawMessage?.msg) {
@@ -102,6 +153,24 @@ function detectMediaNode(rawMessage) {
             node: rawMessage.msg,
             mimetype: rawMessage.msg.mimetype || 'audio/ogg',
             isPtt: Boolean(rawMessage.msg.ptt),
+            fileName: null
+        };
+    }
+    if (mtype === 'videoMessage' && rawMessage?.msg) {
+        return {
+            type: 'video',
+            baileysType: 'video',
+            node: rawMessage.msg,
+            mimetype: rawMessage.msg.mimetype || 'video/mp4',
+            fileName: null
+        };
+    }
+    if (mtype === 'stickerMessage' && rawMessage?.msg) {
+        return {
+            type: 'sticker',
+            baileysType: 'sticker',
+            node: rawMessage.msg,
+            mimetype: rawMessage.msg.mimetype || 'image/webp',
             fileName: null
         };
     }
@@ -146,6 +215,8 @@ function guessExtension(mediaInfo) {
         return path.extname(mediaInfo.fileName).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 12);
     }
     const mime = String(mediaInfo.mimetype || '').toLowerCase();
+    if (mediaInfo.type === 'video') return '.mp4';
+    if (mediaInfo.type === 'sticker') return '.webp';
     if (mime.includes('png')) return '.png';
     if (mime.includes('webp')) return '.webp';
     if (mime.includes('gif')) return '.gif';
@@ -218,6 +289,27 @@ async function processMediaItem(mediaInfo, sourceLabel) {
 
     try {
         ensureTmpDir();
+
+        // Tipe tanpa unduhan media: kontak & poll
+        if (mediaInfo.type === 'contact' || mediaInfo.type === 'poll') {
+            const item = {
+                source: sourceLabel,
+                type: mediaInfo.type,
+                mimetype: mediaInfo.mimetype,
+                fileName: mediaInfo.fileName
+            };
+            if (mediaInfo.type === 'contact') {
+                const arr = mediaInfo.node?.contacts || [mediaInfo.node];
+                item.textPreview = arr
+                    .map(c => `${c?.displayName || ''}\n${c?.vcard || ''}`.trim())
+                    .join('\n---\n').slice(0, 4000);
+            } else {
+                const opts = (mediaInfo.node?.options || []).map(o => o?.optionName).filter(Boolean);
+                item.textPreview = `Poll: ${mediaInfo.node?.name || ''}${opts.length ? '\n- ' + opts.join('\n- ') : ''}`;
+            }
+            return item;
+        }
+
         const dl = await downloadMediaToBuffer(mediaInfo);
         if (dl.error) {
             return {
@@ -243,7 +335,7 @@ async function processMediaItem(mediaInfo, sourceLabel) {
             sizeBytes: dl.buffer.length
         };
 
-        if (mediaInfo.type === 'image' && dl.buffer.length <= MAX_INLINE_IMAGE_BYTES) {
+        if ((mediaInfo.type === 'image' || mediaInfo.type === 'sticker') && dl.buffer.length <= MAX_INLINE_IMAGE_BYTES) {
             const cleanMime = String(mediaInfo.mimetype || 'image/jpeg').split(';')[0].trim();
             item.dataUrl = `data:${cleanMime};base64,${dl.buffer.toString('base64')}`;
         } else if (mediaInfo.type === 'audio') {

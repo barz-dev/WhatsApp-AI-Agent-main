@@ -197,6 +197,10 @@ async function resolveQuotedDetails(context) {
         } catch (_) {}
     }
 
+    if (!quotedText) {
+        const quotedMedia = MediaInputHelper.detectMediaNode(rawQuotedMessage || quotedMsg);
+        if (quotedMedia) quotedText = `[media ${quotedMedia.type} tanpa caption]`;
+    }
     if (!quotedText) return null;
 
     let senderJid = quotedMsg.sender
@@ -217,8 +221,8 @@ async function resolveQuotedDetails(context) {
     );
 
     if (isSenderBot) {
-        senderName = 'Llama (Bot)';
-        phoneDigits = botDigits || '6283167054726';
+        senderName = 'Sena Byte (Bot)';
+        phoneDigits = botDigits || '6285804261368';
     } else {
         if (senderJid && senderJid.endsWith('@lid')) {
             const lidDigits = cleanDigits(senderJid);

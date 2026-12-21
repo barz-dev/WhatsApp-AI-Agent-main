@@ -17,6 +17,8 @@ Direktori `skills/` adalah repositori *skills* independen milik bot Llama yang b
 | `template-cloner` | `skills/template-cloner/SKILL.md` | Mengekstrak referensi video viral (`.mp4`/`.mov`) atau screenshot menjadi template `TemplateSpec v2` AutoClip, melakukan validasi & install lokal, serta menyertakan helper `skills/template-cloner/scripts/`. | Saat user meminta meniru/mengkloning gaya visual & subtitle dari video referensi menjadi template AutoClip baru. |
 | `taste-skill` (`design-taste-frontend`) | `skills/taste-skill/SKILL.md` | *tasteskill 2.5.1* — anti-slop frontend skill untuk membangun website profesional, landing page, SaaS, AI, developer-tool, atau restyle UI modern (lengkap dengan `assets/`, `library/`, `references/`, dan `scripts/`). | Saat user meminta membuat, mendesain, merombak, atau mereview website, landing page, UI/UX, atau halaman HTML/React/Next.js/Tailwind agar tidak generik/"AI-made". |
 | `multi-model` | `skills/multi-model/SKILL.md` | Panduan multi-model AI (Claude, GPT, Gemini, DeepSeek, Qwen, Llama) via katalog OpenCode: ganti model per chat, variant, kapan pakai model mana. | Saat user minta "pakai Claude/GPT", ganti model, atau bingung memilih model untuk sebuah tugas. |
+| `wa-media-archive` | `skills/wa-media-archive/SKILL.md` | Kelola arsip media WhatsApp (save/list/get/tag/send/delete/stats) + library sticker (save/send/react). | Saat user minta simpan, cari, kirim ulang, atau hapus media/sticker. |
+| `wa-group-admin` | `skills/wa-group-admin/SKILL.md` | Panduan administrasi grup WhatsApp: anggota, kick/promote, buka-tutup, jadwal, foto/nama/deskripsi, invite, mute/ban, delegate. | Saat user minta mengatur grup, memoderasi anggota, atau cek info grup. |
 
 ---
 

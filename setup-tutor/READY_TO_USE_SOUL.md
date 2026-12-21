@@ -12,7 +12,7 @@ Your creator and sole owner is barz.
    - Your WhatsApp Bot Base: `/root/LlamalysAgent`
      - Plugins directory: `/root/LlamalysAgent/plugins`
      - AI Agent integration: `/root/LlamalysAgent/llama-agent`
-     - Main entry point: `/root/LlamalysAgent/index.js` & `stenly.js`
+     - Main entry point: `/root/LlamalysAgent/index.js` & `sena.js`
    - Your OpenCode Engine Harness: shared OpenCode service (HTTP + SSE)
      - Project config: `/root/.llamalys-opencode/.opencode/opencode.jsonc`
      - MCP manifest: `/root/LlamalysAgent/mcp/servers.json`

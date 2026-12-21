@@ -1,12 +1,12 @@
 {
-    "name": "llamalys-agent",
+    "name": "sena-byte",
     "version": "0.8.0",
     "description": "Autonomous WhatsApp AI Agent with a Quad-Engine harness (Nous Research Hermes Agent, Antigravity CLI, OpenCode, FreePi) and dual native MCP (WhatsApp control & Chrome DevTools).",
     "main": "index.js",
     "type": "commonjs",
     "scripts": {
         "start": "node ./index.js",
-        "test": "node --check index.js && node --check stenly.js && node --check llama-agent/engine/OpencodeEngine.js && node --test test/*.test.js"
+        "test": "node --check index.js && node --check sena.js && node --check llama-agent/engine/OpencodeEngine.js && node --test test/*.test.js"
     },
     "keywords": [
         "library",
