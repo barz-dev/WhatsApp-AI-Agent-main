@@ -161,8 +161,13 @@ module.exports = {
             return false;
         }
 
-        // 7. Evaluasi 3 Trigger Pemanggilan Sena Byte:
+        // 7. Evaluasi Trigger Pemanggilan Sena Byte:
         let isTriggered = false;
+
+        // Trigger 0: pesan Owner selalu ditanggapi (bisa dimatikan via alwaysRespondOwner)
+        if (settings.alwaysRespondOwner && userRole === 'OWNER') {
+            isTriggered = true;
+        }
 
         // Trigger 1: Me-reply pesan milik bot
         if (m?.quoted) {

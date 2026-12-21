@@ -10,7 +10,8 @@ const DEFAULTS = {
     opencodeTimeoutMs: 0,
     editDebounceMs: 1200,
     maxHistoryTurns: 10,
-    typingIndicator: true
+    typingIndicator: true,
+    alwaysRespondOwner: true
 };
 
 class ConfigManager {
