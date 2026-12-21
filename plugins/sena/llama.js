@@ -262,10 +262,10 @@ function buildOpencodeHelpLines(prefix) {
 }
 
 module.exports = {
-    name: 'llama',
-    category: 'llama',
+    name: 'sena',
+    category: 'sena',
     command: ['llama', '.llama', '/llama', '!llama', 'sena', '.sena', '/sena', '!sena'],
-    description: 'Konfigurasi dan manajemen AI Agent Llama (OpenCode Engine)',
+    description: 'Konfigurasi dan manajemen AI Agent Sena Byte (OpenCode Engine)',
     owner: true,
     run: async (context) => {
         const { m, args, prefix, isCreator, isOwner, reply, sender } = context;
@@ -278,13 +278,13 @@ module.exports = {
             return;
         }
 
-        // 2. Abaikan pesan output internal sistem Llama atau Tool
+        // 2. Abaikan pesan output internal sistem Sena Byte atau Tool
         if (
-            rawBody.startsWith('[LLAMA') ||
+            rawBody.startsWith('[SENA') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
-            rawBody.includes('Llama Sedang Berpikir') ||
-            rawBody.includes('Llama was thinking of the best solution') ||
+            rawBody.includes('Sena Byte Sedang Berpikir') ||
+            rawBody.includes('Sena Byte was thinking of the best solution') ||
             rawBody.startsWith('*Running ') ||
             rawBody.startsWith('Running ') ||
             rawBody.startsWith('*Success ') ||
@@ -350,20 +350,20 @@ module.exports = {
         // Command: .llama on
         if (subCmd === 'on') {
             ConfigManager.setEnabled(true);
-            return sendRichCard(context, 'Llama Status', [
+            return sendRichCard(context, 'Sena Byte Status', [
                 '> Status Agent : *[AKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Llama siap merespons interaksi.'
+                '> Keterangan   : Agent Sena Byte siap merespons interaksi.'
             ]);
         }
 
         // Command: .llama off
         if (subCmd === 'off') {
             ConfigManager.setEnabled(false);
-            return sendRichCard(context, 'Llama Status', [
+            return sendRichCard(context, 'Sena Byte Status', [
                 '> Status Agent : *[NONAKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Llama dinonaktifkan sementara.'
+                '> Keterangan   : Agent Sena Byte dinonaktifkan sementara.'
             ]);
         }
 
@@ -371,14 +371,14 @@ module.exports = {
         if (subCmd === 'setresponse') {
             const targetMode = String(subArgs[0] || '').toLowerCase();
             if (!['own', 'all'].includes(targetMode)) {
-                return sendRichCard(context, 'Llama Set Response', [
+                return sendRichCard(context, 'Sena Byte Set Response', [
                     `> Penggunaan : *${prefix}llama setresponse own* atau *all*`,
                     '> own        : Hanya merespons Owner',
                     '> all        : Merespons seluruh pengguna'
                 ]);
             }
             ConfigManager.setResponseMode(targetMode);
-            return sendRichCard(context, 'Llama Response Mode', [
+            return sendRichCard(context, 'Sena Byte Response Mode', [
                 `> Mode Respon : *[${targetMode.toUpperCase()}]*`,
                 `> Keterangan  : Agent akan merespons *${targetMode === 'own' ? 'Khusus Owner' : 'Semua Pengguna'}*.`
             ]);
@@ -767,10 +767,10 @@ module.exports = {
 
         // Command: .llama help
         if (subCmd === 'help') {
-            return sendRichCard(context, 'Panduan Lengkap Llama OpenCode', buildOpencodeHelpLines(prefix));
+            return sendRichCard(context, 'Panduan Lengkap Sena Byte OpenCode', buildOpencodeHelpLines(prefix));
         }
 
         // Default: .llama status
-        return sendRichCard(context, 'Llama Agent Settings', await buildOpencodeStatusLines(prefix));
+        return sendRichCard(context, 'Sena Byte Agent Settings', await buildOpencodeStatusLines(prefix));
     }
 };

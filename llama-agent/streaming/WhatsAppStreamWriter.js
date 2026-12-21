@@ -1,4 +1,4 @@
-const THINKING_TEXT = '> *_Llama was thinking of the best solution....._*';
+const THINKING_TEXT = '> *_Sena Byte was thinking of the best solution....._*';
 const MIN_EDIT_INTERVAL_MS = 1500;
 const STREAM_FLUSH_INTERVAL_MS = 2200;
 const SecretEdit = require('./SecretEdit');
@@ -307,8 +307,8 @@ class WhatsAppStreamWriter {
             !clean &&
             this.hasFinalText &&
             this.currentText &&
-            !this.currentText.includes('Llama was thinking of the best solution') &&
-            !this.currentText.includes('Llama Sedang Berpikir')
+            !this.currentText.includes('Sena Byte was thinking of the best solution') &&
+            !this.currentText.includes('Sena Byte Sedang Berpikir')
         ) {
             clean = this.currentText.trim();
         }
@@ -353,7 +353,7 @@ class WhatsAppStreamWriter {
         this.isClosed = true;
         this.closeTimers();
 
-        const errText = `[LLAMA ERROR] Terjadi kendala saat memproses: ${errMsg}`;
+        const errText = `[SENA ERROR] Terjadi kendala saat memproses: ${errMsg}`;
         this.currentText = errText;
 
         await this.enqueueEdit(async () => {

@@ -41,8 +41,8 @@ module.exports = {
             return {
                 header: "",
                 title: label,
-                description: cat === 'llama' ? 'Panduan lengkap perintah Llama Quad-Engine' : `Lihat daftar fitur ${cat}`,
-                id: cat === 'llama' ? `${prefix}llama help` : `${prefix}menu ${cat}`
+                description: cat === 'sena' ? 'Panduan lengkap perintah Sena Byte Quad-Engine' : `Lihat daftar fitur ${cat}`,
+                id: cat === 'sena' ? `${prefix}sena help` : `${prefix}menu ${cat}`
             };
         });
 
@@ -63,10 +63,10 @@ module.exports = {
             }
         }
 
-        if (selectedCat === 'llama') {
-            const llamaPlugin = require('../llama/llama');
-            if (llamaPlugin && typeof llamaPlugin.run === 'function') {
-                return llamaPlugin.run({ ...context, command: 'llama', args: ['help'] });
+        if (selectedCat === 'sena') {
+            const senaPlugin = require('../sena/sena');
+            if (llamaPlugin && typeof senaPlugin.run === 'function') {
+                return senaPlugin.run({ ...context, command: 'sena', args: ['help'] });
             }
         }
 

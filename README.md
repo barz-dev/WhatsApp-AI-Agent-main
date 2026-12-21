@@ -37,7 +37,7 @@ LlamalysAgent is the complete rewrite and structural evolution of an earlier Wha
                ▼
    [ llamabaileys Multi-Device Client ] ── (Incoming Message / Mention / Quoted Context)
                │
-               ├──► [ Llama Trigger & Listener ] (plugins/llama/listener.js)
+               ├──► [ Llama Trigger & Listener ] (plugins/sena/listener.js)
                │           │
                │           ▼
                │     [ OpencodeEngine.js ] ──► [ OpenCode Shared Service :49374 ]

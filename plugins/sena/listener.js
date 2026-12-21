@@ -80,8 +80,8 @@ function isBotJid(jid, sock, botNumber) {
 
 module.exports = {
     name: "llama-listener",
-    category: "llama",
-    description: "Interceptor dan trigger otomatis AI Agent Llama (Reply, Mention, Nama)",
+    category: "sena",
+    description: "Interceptor dan trigger otomatis AI Agent Sena Byte (Reply, Mention, Nama)",
     before: async (context) => {
         const { m, sock, sender, botNumber } = context;
 
@@ -111,13 +111,13 @@ module.exports = {
             return false;
         }
 
-        // 2. Abaikan pesan output internal sistem Llama atau Tool
+        // 2. Abaikan pesan output internal sistem Sena Byte atau Tool
         if (
-            rawBody.startsWith('[LLAMA') ||
+            rawBody.startsWith('[SENA') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
-            rawBody.includes('Llama Sedang Berpikir') ||
-            rawBody.includes('Llama was thinking of the best solution') ||
+            rawBody.includes('Sena Byte Sedang Berpikir') ||
+            rawBody.includes('Sena Byte was thinking of the best solution') ||
             rawBody.startsWith('*Running ') ||
             rawBody.startsWith('Running ') ||
             rawBody.startsWith('*Success ') ||
@@ -149,7 +149,7 @@ module.exports = {
             return false;
         }
 
-        // 5. Cek apakah AI Agent Llama aktif secara global
+        // 5. Cek apakah AI Agent Sena Byte aktif secara global
         const settings = ConfigManager.getSettings();
         if (!settings.enabled) {
             return false;
@@ -161,7 +161,7 @@ module.exports = {
             return false;
         }
 
-        // 7. Evaluasi 3 Trigger Pemanggilan Llama:
+        // 7. Evaluasi 3 Trigger Pemanggilan Sena Byte:
         let isTriggered = false;
 
         // Trigger 1: Me-reply pesan milik bot
@@ -228,7 +228,7 @@ module.exports = {
                 pushMediaBuffer(m.chat, sender, m);
                 return false;
             }
-            console.log(`[LLAMA] Chat ${m.chat} sedang diproses. Mengabaikan pesan bertumpuk.`);
+            console.log(`[SENA] Chat ${m.chat} sedang diproses. Mengabaikan pesan bertumpuk.`);
             return false;
         }
 
@@ -251,7 +251,7 @@ module.exports = {
             await OpencodeEngine.handleMessage(context);
             return true;
         } catch (err) {
-            console.error('[LLAMA LISTENER ERROR]:', err);
+            console.error('[SENA LISTENER ERROR]:', err);
             return false;
         } finally {
             activeChats.delete(m.chat);

@@ -12,7 +12,7 @@ Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis
          ▼
 [ Baileys WhatsApp Client (llamabaileys) ]
          │
-         ├───► [ Listener / Filter Llama ] (plugins/llama/listener.js)
+         ├───► [ Listener / Filter Llama ] (plugins/sena/listener.js)
          │           │
          │           ▼
          │     [ OpencodeEngine.js ] ── (HTTP + SSE /api/event) ──► [ OpenCode Shared Service ]

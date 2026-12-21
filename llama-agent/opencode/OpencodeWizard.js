@@ -32,7 +32,7 @@ class OpencodeWizard {
         const timer = setTimeout(() => this.clearWizard(sender), WIZARD_TIMEOUT_MS);
         this.sessions.set(sender, { step: 'PROVIDER', data: {}, timer });
         return [
-            '`「 Llama OpenCode Add Model Wizard 」`',
+            '`「 Sena Byte OpenCode Add Model Wizard 」`',
             '> Langkah 1/7: Masukkan *Provider ID*',
             '> Contoh: *9router*, *openrouter*, *openai*, *custom*',
             '',
@@ -54,7 +54,7 @@ class OpencodeWizard {
         const input = String(text || '').trim();
         if (input.toLowerCase() === 'batal') {
             this.clearWizard(sender);
-            return '`「 Llama OpenCode Wizard 」`\n> Pendaftaran model OpenCode dibatalkan.';
+            return '`「 Sena Byte OpenCode Wizard 」`\n> Pendaftaran model OpenCode dibatalkan.';
         }
         const sess = this.sessions.get(sender);
 
@@ -63,7 +63,7 @@ class OpencodeWizard {
             sess.data.providerID = input;
             sess.step = 'NAME';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> Provider: *${input}*`,
                 '> Langkah 2/7: Masukkan *Nama Tampilan Model*',
                 '> Contoh: *DeepSeek V4 Flash*'
@@ -75,7 +75,7 @@ class OpencodeWizard {
             sess.data.name = input;
             sess.step = 'ENDPOINT';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> Nama: *${input}*`,
                 '> Langkah 3/7: Masukkan *Endpoint Base URL* (OpenAI Compatible)',
                 '> Contoh: *https://9router.stenly.id/v1*'
@@ -87,7 +87,7 @@ class OpencodeWizard {
             sess.data.baseURL = input.replace(/\/+$/, '');
             sess.step = 'API_KEY';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> Endpoint: *${sess.data.baseURL}*`,
                 '> Langkah 4/7: Masukkan *API Key*',
                 "> Ketik '-' jika endpoint tidak memerlukan key."
@@ -98,7 +98,7 @@ class OpencodeWizard {
             sess.data.apiKey = input === '-' ? '' : input;
             sess.step = 'MODEL_ID';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> API Key: *${sess.data.apiKey ? 'Tersimpan (disamarkan)' : 'Tanpa API Key'}*`,
                 '> Langkah 5/7: Masukkan *Model ID* teknis',
                 '> Contoh: *deepseek-v4.1-flash* atau *gpt-4o*'
@@ -110,7 +110,7 @@ class OpencodeWizard {
             sess.data.modelID = input;
             sess.step = 'CONTEXT_LENGTH';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> Model ID: *${input}*`,
                 '> Langkah 6/7: Masukkan *Context Window* (token)',
                 '> Contoh: *128000*, *200000*, atau *-* untuk default 128000.'
@@ -123,7 +123,7 @@ class OpencodeWizard {
             sess.data.contextLength = v.value;
             sess.step = 'MAX_TOKENS';
             return [
-                '`「 Llama OpenCode Add Model Wizard 」`',
+                '`「 Sena Byte OpenCode Add Model Wizard 」`',
                 `> Context: *${v.value || 'Default 128000'}*`,
                 '> Langkah 7/7: Masukkan *Max Output Tokens*',
                 '> Contoh: *8192*, *16384*, atau *-* untuk default 8192.'
@@ -147,7 +147,7 @@ class OpencodeWizard {
                 contextLength: data.contextLength,
                 maxTokens: data.maxTokens
             });
-            if (!res.success) return `\`「 Llama OpenCode Add Model Gagal 」\`\n> ${res.message}`;
+            if (!res.success) return `\`「 Sena Byte OpenCode Add Model Gagal 」\`\n> ${res.message}`;
 
             OpencodeBootstrap.ensureProjectConfig();
             await OpencodeEngine.reloadLocationSafe();
@@ -161,7 +161,7 @@ class OpencodeWizard {
             ConfigManager.saveSettings(settings);
 
             return [
-                '`「 Llama OpenCode Add Model Sukses 」`',
+                '`「 Sena Byte OpenCode Add Model Sukses 」`',
                 `> Provider       : *${data.providerID}*`,
                 `> Nama           : *${data.name}*`,
                 `> Endpoint       : *${data.baseURL}*`,

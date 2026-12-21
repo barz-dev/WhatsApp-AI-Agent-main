@@ -15,7 +15,7 @@ Engine ini menangani sesi, model, agent, permission, MCP, skills, dan command AI
 WhatsApp Trigger
    │
    ▼
-plugins/llama/listener.js
+plugins/sena/listener.js
    │  trigger AI (reply / mention / nama llama)
    ▼
 llama-agent/engine/OpencodeEngine.js
