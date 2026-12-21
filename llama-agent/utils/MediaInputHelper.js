@@ -267,10 +267,21 @@ function transcribeAudioFile(filePath) {
         if (!fs.existsSync(VOICE_SCRIPT)) {
             return resolve({ success: false, error: 'voice_transcribe.py tidak ditemukan' });
         }
-        const pythonBin = process.env.LLAMA_PYTHON
-            || (fs.existsSync('/root/venv-bot/bin/python') ? '/root/venv-bot/bin/python' : 'python3');
+        const candidates = [
+            process.env.LLAMA_PYTHON,
+            '/barz/.llamalys-opencode/venv-stt/bin/python',
+            '/root/venv-bot/bin/python',
+            '/barz/venv-bot/bin/python',
+            'python3'
+        ].filter(Boolean);
+        const pythonBin = candidates.find((p) => p === 'python3' || fs.existsSync(p)) || 'python3';
+        const sttEnv = {
+            ...process.env,
+            WA_STT_MODEL_DIR: process.env.WA_STT_MODEL_DIR || '/barz/wa-agent/models/whisper',
+            HF_HUB_DISABLE_XET: '1'
+        };
 
-        execFile(pythonBin, [VOICE_SCRIPT, '--input', filePath], { timeout: 60000 }, (err, stdout) => {
+        execFile(pythonBin, [VOICE_SCRIPT, '--input', filePath], { timeout: 180000, env: sttEnv }, (err, stdout) => {
             if (err && !stdout) {
                 return resolve({ success: false, error: err.message });
             }
