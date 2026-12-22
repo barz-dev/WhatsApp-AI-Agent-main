@@ -1,6 +1,8 @@
 // ===================================================
 //  .ping - latensi + status sistem dalam kartu canvas
 // ===================================================
+// Pastikan helper ter-reload saat plugin di-reload (hindari cache modul lama)
+try { delete require.cache[require.resolve('../../lib/status_card')]; } catch (_) {}
 const { renderStatusCard, collectSystemStats, formatUptimeShort } = require('../../lib/status_card');
 
 function latencyFromMessage(m) {
