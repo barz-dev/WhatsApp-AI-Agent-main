@@ -27,3 +27,4 @@ wa-tmp/
 lib/database/media/
 lib/database/media_store.json
 models/
+lib/database/bot_mode.json

@@ -163,6 +163,11 @@ module.exports = {
 
         // 6. Cek mode respon (all vs own)
         const userRole = RoleManager.resolveRole(context);
+
+        // 6a. Mode SELF: hanya Owner yang dilayani AI
+        if (sock.public === false && userRole !== 'OWNER') {
+            return false;
+        }
         if (settings.responseMode === 'own' && userRole !== 'OWNER') {
             return false;
         }

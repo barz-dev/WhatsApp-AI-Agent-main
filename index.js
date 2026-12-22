@@ -234,7 +234,12 @@ async function connectToWhatsApp() {
             }
         });
 
-        sock.public = true;
+        try {
+            const savedMode = JSON.parse(require('fs').readFileSync('./lib/database/bot_mode.json', 'utf8'));
+            sock.public = savedMode.public !== false;
+        } catch (_) {
+            sock.public = true;
+        }
 
         sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
             if (activeSock !== sock) return;

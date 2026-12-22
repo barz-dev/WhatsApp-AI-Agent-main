@@ -10,7 +10,5 @@
   "maxHistoryTurns": 10,
   "typingIndicator": true,
   "alwaysRespondOwner": false,
-  "ignoredChats": [
-    "120363401738504351@g.us"
-  ]
+  "ignoredChats": []
 }
