@@ -1,63 +1,36 @@
-
-
-const { generateWAMessageFromContent } = require("llamabaileys");
-const { categorySections } = require("../../lib/menu");
-
-function formatUptime(seconds) {
-    let remaining = Math.floor(Number(seconds) || 0);
-    const days = Math.floor(remaining / 86400);
-    remaining %= 86400;
-    const hours = Math.floor(remaining / 3600);
-    remaining %= 3600;
-    const minutes = Math.floor(remaining / 60);
-    const secs = remaining % 60;
-    return [
-        days ? `${days} hari` : "",
-        hours ? `${hours} jam` : "",
-        minutes ? `${minutes} menit` : "",
-        `${secs} detik`
-    ].filter(Boolean).join(", ");
-}
-
-async function sendMenuStyle(sock, m, context, uptime) {
-    const { botName, prefix, thumb, plugins } = context;
-    const message = generateWAMessageFromContent(m.chat, {
-        buttonsMessage: {
-            buttons: [
-                {
-                    buttonId: "allmenu",
-                    buttonText: { displayText: "Pilih Menu" },
-                    nativeFlowInfo: {
-                        name: "single_select",
-                        paramsJson: JSON.stringify({ title: "Pilih Kategori Menu", sections: categorySections(plugins, prefix) })
-                    },
-                    type: 1
-                },
-                { buttonId: `${prefix}owner`, buttonText: { displayText: "Owner" }, type: 1 }
-            ],
-            locationMessage: {
-                degreesLatitude: 0,
-                degreesLongitude: 0,
-                name: botName,
-                address: global.namaown || "WhatsApp Bot",
-                jpegThumbnail: thumb ? thumb.toString("base64") : ""
-            },
-            contentText: `\`「 ${botName} 」\``,
-            footerText: `\`「 Uptime Bot 」\`\n> Status : *Online*\n> Uptime : *${uptime}*\n> Process ID : *${process.pid}*\n> Memory : *${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB*\n\n_*Bot masih aktif dan berjalan normal*_`,
-            headerType: 6
-        }
-    }, { userJid: m.chat, upload: sock.waUploadToServer });
-    return sock.relayMessage(m.chat, message.message, { messageId: message.key.id });
-}
+// ===================================================
+//  .uptime - kartu canvas uptime + resource bot
+// ===================================================
+const { renderStatusCard, formatUptimeShort } = require('../../lib/status_card');
 
 module.exports = {
-    name: "uptime",
-    category: "owner",
-    command: ["uptime"],
+    name: 'uptime',
+    category: 'owner',
+    command: ['uptime'],
     owner: true,
-    description: "Tampilkan uptime bot lengkap",
+    description: 'Tampilkan uptime bot lengkap (kartu canvas)',
     run: async (context) => {
-        const uptime = formatUptime(process.uptime());
-        return sendMenuStyle(context.sock, context.m, context, uptime);
+        const { sock, m, reply, botName = 'Sena Byte', botVersion = '' } = context;
+        try {
+            const uptimeSec = process.uptime();
+            const image = await renderStatusCard({
+                mode: 'uptime',
+                latencyMs: 0,
+                uptimeSec,
+                memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+                pid: process.pid,
+                nodeVersion: process.version,
+                botName,
+                botVersion
+            });
+            return await sock.sendMessage(m.chat, {
+                image,
+                mimetype: 'image/png',
+                caption: `\`「 ${botName} 」\`\n> Uptime: *${formatUptimeShort(uptimeSec)}*\n> Memory: *${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB*`
+            }, { quoted: m });
+        } catch (err) {
+            console.error('[UPTIME]', err);
+            return reply(`*Gagal membuat kartu uptime:* ${err.message}`);
+        }
     }
 };
