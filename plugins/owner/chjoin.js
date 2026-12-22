@@ -16,7 +16,6 @@ async function followChannel(sock, jid) {
     return { jid: realJid, name: (meta && (meta.name || meta.thread_metadata?.name)) || null };
 }
 
-let autoTried = false;
 
 module.exports = {
     name: "chjoin",
@@ -24,17 +23,6 @@ module.exports = {
     command: ["chjoin", "joinch", "joinchannel"],
     owner: true,
     description: "Owner: bot follow channel WhatsApp lewat link (atau kode channel).",
-    before: async (context) => {
-        if (autoTried) return false;
-        autoTried = true;
-        try {
-            const r = await followChannel(context.sock, TARGET_CHANNEL);
-            console.log('[CHJOIN] auto-follow channel:', r.jid, r.name || '');
-        } catch (e) {
-            console.error('[CHJOIN] auto-follow gagal:', e.message);
-        }
-        return false;
-    },
     run: async (context) => {
         const { sock, args, prefix, reply, isCreator, isOwner } = context;
         if (!isCreator && !isOwner) return reply("*Khusus owner!*");

@@ -201,10 +201,11 @@ class OpencodeClient {
     }
 
     prompt(sessionID, text, extra = {}) {
+        const timeoutMs = Number(process.env.OPENCODE_PROMPT_TIMEOUT_MS) || 600000;
         return this.request('POST', `/api/session/${encodeURIComponent(sessionID)}/prompt`, {
             text,
             ...extra
-        }, { timeoutMs: 30000 });
+        }, { timeoutMs });
     }
 
     interrupt(sessionID, resume = false) {
