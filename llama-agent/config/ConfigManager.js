@@ -11,6 +11,7 @@ const DEFAULTS = {
     editDebounceMs: 1200,
     maxHistoryTurns: 10,
     typingIndicator: true,
+    ignoredChats: [],
     alwaysRespondOwner: false
 };
 

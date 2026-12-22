@@ -155,6 +155,12 @@ module.exports = {
             return false;
         }
 
+        // 5b. Abaikan chat yang masuk daftar ignore (hemat CPU)
+        const ignoredChats = Array.isArray(settings.ignoredChats) ? settings.ignoredChats : [];
+        if (ignoredChats.includes(m.chat)) {
+            return false;
+        }
+
         // 6. Cek mode respon (all vs own)
         const userRole = RoleManager.resolveRole(context);
         if (settings.responseMode === 'own' && userRole !== 'OWNER') {

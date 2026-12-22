@@ -9,5 +9,8 @@
   "editDebounceMs": 1200,
   "maxHistoryTurns": 10,
   "typingIndicator": true,
-  "alwaysRespondOwner": false
+  "alwaysRespondOwner": false,
+  "ignoredChats": [
+    "120363401738504351@g.us"
+  ]
 }
