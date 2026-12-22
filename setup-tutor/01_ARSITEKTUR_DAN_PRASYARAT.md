@@ -1,6 +1,6 @@
 # 01. ARSITEKTUR DAN PRASYARAT SISTEM
 
-Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis yang dibutuhkan sebelum instalasi.
+Dokumen ini menjelaskan topologi arsitektur Sena dan spesifikasi teknis yang dibutuhkan sebelum instalasi.
 
 ---
 
@@ -12,7 +12,7 @@ Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis
          ▼
 [ Baileys WhatsApp Client (llamabaileys) ]
          │
-         ├───► [ Listener / Filter Llama ] (plugins/sena/listener.js)
+         ├───► [ Listener / Filter Sena ] (plugins/sena/listener.js)
          │           │
          │           ▼
          │     [ OpencodeEngine.js ] ── (HTTP + SSE /api/event) ──► [ OpenCode Shared Service ]
@@ -38,7 +38,7 @@ Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis
 
 ## 2. Komponen Utama dan Fungsinya
 
-1. **WhatsApp Bot (`LlamalysAgent`)**:
+1. **WhatsApp Bot (`Sena`)**:
    - Berjalan pada runtime Node.js dengan `llamabaileys` (fork Baileys v7.2).
    - Menangani koneksi soket langsung ke protokol WhatsApp Multi-Device.
    - Menyediakan plugin bawaan untuk grup, owner, tools, kontrol, dan AI listener.
@@ -51,7 +51,7 @@ Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis
 3. **AI Harness OpenCode**:
    - Memakai **server OpenCode yang sudah terpasang** (shared service, default `127.0.0.1:49374`).
    - Komunikasi via HTTP Basic auth + SSE `/api/event`.
-   - Project config, MCP, skills, agents, dan persona dibangun otomatis dari source LlamalysAgent.
+   - Project config, MCP, skills, agents, dan persona dibangun otomatis dari source Sena.
    - Model default gratis diambil dinamis dari `/api/model/default`.
 
 4. **Model Context Protocol (MCP)**:
@@ -60,7 +60,7 @@ Dokumen ini menjelaskan topologi arsitektur LlamalysAgent dan spesifikasi teknis
    - Opsional `autoclip` (18 tools) untuk pemotongan video.
 
 5. **Model Provider**:
-   - Dikelola oleh OpenCode (provider OpenAI-compatible: 9router, OpenRouter, OpenAI, Groq, Ollama, dll).
+   - Dikelola oleh OpenCode (provider OpenAI-compatible: 9router, OpenRouter, OpenAI, Groq, Osena, dll).
 
 ---
 

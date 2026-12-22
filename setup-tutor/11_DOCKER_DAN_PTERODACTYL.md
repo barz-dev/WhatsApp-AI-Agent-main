@@ -1,6 +1,6 @@
 # 11. DOCKER & PTERODACTYL
 
-Panduan menjalankan LlamalysAgent (OpenCode-only) di container.
+Panduan menjalankan Sena (OpenCode-only) di container.
 
 ---
 
@@ -40,7 +40,7 @@ rm -rf session data
 ### Catatan Docker
 
 - Bot berjalan sebagai `root` di container agar Chrome dan penulisan file tidak bentrok. Chrome sudah memakai `--no-sandbox` + `--disable-dev-shm-usage`.
-- Semua state penting ada di repo host (`session/`, `lib/database/`, `llama-agent/sessions/store/`) dan `./data` (config/service OpenCode).
+- Semua state penting ada di repo host (`session/`, `lib/database/`, `sena-agent/sessions/store/`) dan `./data` (config/service OpenCode).
 - Control API `:5685` hanya mendengarkan di dalam container (`127.0.0.1`).
 - Image memakai OpenCode **v2.4.4** (bisa diganti saat build: `--build-arg OPENCODE_VERSION=v2.5.1`).
 
@@ -48,7 +48,7 @@ rm -rf session data
 
 ## 2. Pterodactyl / Pelican
 
-Pterodactyl **bisa** dipakai dengan egg Node.js. `setup.sh` sekarang **mendukung container**: kalau `systemd` tidak berjalan, bot otomatis dikelola lewat **pm2** (`sena-byte`). Kalau kamu punya root/apt di container (seperti panel BARZ VPS), dependensi OS tetap bisa dipasang otomatis.
+Pterodactyl **bisa** dipakai dengan egg Node.js. `setup.sh` sekarang **mendukung container**: kalau `systemd` tidak berjalan, bot otomatis dikelola lewat **pm2** (`sena`). Kalau kamu punya root/apt di container (seperti panel BARZ VPS), dependensi OS tetap bisa dipasang otomatis.
 
 ### Yang harus disediakan image
 
@@ -62,8 +62,8 @@ Custom egg image harus berisi:
 Contoh membangun image dari repo ini lalu push ke registry:
 
 ```bash
-docker build -t ghcr.io/USERNAME/llamalys-opencode:latest .
-docker push ghcr.io/USERNAME/llamalys-opencode:latest
+docker build -t ghcr.io/USERNAME/sena-opencode:latest .
+docker push ghcr.io/USERNAME/sena-opencode:latest
 ```
 
 ### Konfigurasi egg

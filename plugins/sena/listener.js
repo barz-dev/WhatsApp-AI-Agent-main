@@ -1,15 +1,15 @@
-// Pastikan cache modul internal llama-agent dibersihkan saat plugin di-reload
+// Pastikan cache modul internal sena-agent dibersihkan saat plugin di-reload
 for (const k of Object.keys(require.cache)) {
-    if (k.includes('/llama-agent/')) {
+    if (k.includes('/sena-agent/')) {
         delete require.cache[k];
     }
 }
 
-const ConfigManager = require('../../llama-agent/config/ConfigManager');
-const RoleManager = require('../../llama-agent/permissions/RoleManager');
-const OpencodeEngine = require('../../llama-agent/engine/OpencodeEngine');
-const OpencodeWizard = require('../../llama-agent/opencode/OpencodeWizard');
-const MediaInputHelper = require('../../llama-agent/utils/MediaInputHelper');
+const ConfigManager = require('../../sena-agent/config/ConfigManager');
+const RoleManager = require('../../sena-agent/permissions/RoleManager');
+const OpencodeEngine = require('../../sena-agent/engine/OpencodeEngine');
+const OpencodeWizard = require('../../sena-agent/opencode/OpencodeWizard');
+const MediaInputHelper = require('../../sena-agent/utils/MediaInputHelper');
 
 const activeChats = new Set();
 const processedMessageIds = new Map();
@@ -17,14 +17,14 @@ const MAX_PROCESSED_IDS = 2000;
 const MEDIA_BUFFER_TTL_MS = 15000;
 const ALBUM_COLLECT_MS = 2000;
 
-if (!global.__llamaMediaBuffer) {
-    global.__llamaMediaBuffer = new Map();
+if (!global.__senaMediaBuffer) {
+    global.__senaMediaBuffer = new Map();
 }
-if (!global.__llamaCollectingAlbums) {
-    global.__llamaCollectingAlbums = new Set();
+if (!global.__senaCollectingAlbums) {
+    global.__senaCollectingAlbums = new Set();
 }
-const mediaBuffer = global.__llamaMediaBuffer;
-const collectingAlbums = global.__llamaCollectingAlbums;
+const mediaBuffer = global.__senaMediaBuffer;
+const collectingAlbums = global.__senaCollectingAlbums;
 
 function pushMediaBuffer(chatJid, senderJid, msg) {
     const key = `${chatJid}::${senderJid}`;
@@ -79,7 +79,7 @@ function isBotJid(jid, sock, botNumber) {
 }
 
 module.exports = {
-    name: "llama-listener",
+    name: "sena-listener",
     category: "sena",
     description: "Interceptor dan trigger otomatis AI Agent Sena Byte (Reply, Mention, Nama)",
     before: async (context) => {
@@ -222,9 +222,9 @@ module.exports = {
             }
         }
 
-        // Trigger 3: Memanggil kata kunci "llama" (case-insensitive)
+        // Trigger 3: Memanggil kata kunci "sena" (case-insensitive)
         if (!isTriggered) {
-            if (/\b(llama|sena)\b/i.test(rawBody)) {
+            if (/\bsena\b/i.test(rawBody)) {
                 isTriggered = true;
             }
         }

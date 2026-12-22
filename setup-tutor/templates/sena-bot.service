@@ -1,5 +1,5 @@
 [Unit]
-Description=LlamalysAgent WhatsApp Bot
+Description=Sena WhatsApp Bot
 After=network.target
 
 [Service]

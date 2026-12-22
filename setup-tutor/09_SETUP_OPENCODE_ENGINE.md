@@ -1,11 +1,11 @@
 # 09. SETUP OPENCODE ENGINE
 
-Dokumen ini menjelaskan cara menyiapkan **engine OpenCode** pada LlamalysAgent.
+Dokumen ini menjelaskan cara menyiapkan **engine OpenCode** pada Sena.
 Engine ini menangani sesi, model, agent, permission, MCP, skills, dan command AI.
 
 > Ringkas: engine `opencode` memakai **server OpenCode yang sudah terpasang** (shared service),
 > tetapi **seluruh konfigurasi engine** (MCP, skills, agent, permission, persona) berasal dari
-> source code LlamalysAgent dan dibuat otomatis oleh bot. Tidak perlu setup manual di sisi OpenCode.
+> source code Sena dan dibuat otomatis oleh bot. Tidak perlu setup manual di sisi OpenCode.
 
 ---
 
@@ -16,11 +16,11 @@ WhatsApp Trigger
    │
    ▼
 plugins/sena/listener.js
-   │  trigger AI (reply / mention / nama llama)
+   │  trigger AI (reply / mention / nama sena)
    ▼
-llama-agent/engine/OpencodeEngine.js
+sena-agent/engine/OpencodeEngine.js
    │
-   ├─ OpencodeBootstrap  → generate /root/.llamalys-opencode/.opencode/opencode.jsonc
+   ├─ OpencodeBootstrap  → generate /root/.sena-opencode/.opencode/opencode.jsonc
    │                        (MCP, skills, instructions, agents, permissions)
    ├─ OpencodeClient     → HTTP Basic auth ke shared service OpenCode
    ├─ OpencodeEvents     → SSE GET /api/event (filter sessionID)
@@ -36,12 +36,12 @@ OpenCode shared server (default: http://127.0.0.1:49374, port dinamis)
 
 | Komponen | Milik |
 |---|---|
-| Engine code (`llama-agent/opencode/*`) | **Repo LlamalysAgent** |
+| Engine code (`sena-agent/opencode/*`) | **Repo Sena** |
 | Project config (MCP/skills/agents/permissions) | **Dibuat dari repo** |
-| MCP `wa_control` & `chrome_devtools` | **Repo LlamalysAgent** (`mcp/`) |
-| Skills (`autoclip`, `taste-skill`, `template-cloner`) | **Repo LlamalysAgent** (`skills/`) |
-| Persona (`llama-agent/soul.md`) | **Repo LlamalysAgent** |
-| Session binding & model pilihan | **Repo LlamalysAgent** |
+| MCP `wa_control` & `chrome_devtools` | **Repo Sena** (`mcp/`) |
+| Skills (`autoclip`, `taste-skill`, `template-cloner`) | **Repo Sena** (`skills/`) |
+| Persona (`sena-agent/soul.md`) | **Repo Sena** |
+| Session binding & model pilihan | **Repo Sena** |
 | Binary + proses OpenCode | Sistem (sesuai desain: server langsung) |
 | Providers/credentials global OpenCode | Shared service (tidak diubah bot) |
 
@@ -52,10 +52,10 @@ dinonaktifkan **hanya untuk lokasi kerja bot** melalui project config.
 
 ## 2. Prasyarat
 
-- Node.js 20+ (dipakai bot) — sudah terpasang untuk LlamalysAgent.
+- Node.js 20+ (dipakai bot) — sudah terpasang untuk Sena.
 - OpenCode v2.x (dideteksi/diinstal otomatis oleh `setup.sh`, best-effort).
 - Shared service OpenCode berjalan.
-- Bot LlamalysAgent berjalan (agar Control API `:5685` hidup untuk MCP `wa_control`).
+- Bot Sena berjalan (agar Control API `:5685` hidup untuk MCP `wa_control`).
 
 ### Instalasi OpenCode (jika belum)
 
@@ -77,8 +77,8 @@ ke `PATH`.
 ### Quick start VPS baru (dari nol)
 
 ```bash
-git clone https://github.com/glarceny/LlamalysAgent.git
-cd LlamalysAgent
+git clone https://github.com/glarceny/Sena.git
+cd Sena
 bash setup-tutor/setup.sh
 ```
 
@@ -93,8 +93,8 @@ bash setup-tutor/setup.sh
 Setelah bot pairing, aktifkan engine:
 
 ```text
-/llama engine opencode
-/llama opencode status
+/sena engine opencode
+/sena opencode status
 ```
 
 > Jika mesin tidak mengizinkan instalasi otomatis (offline/restricted), instal manual dengan
@@ -116,7 +116,7 @@ mengarahkan skills: bot menulis project config sendiri dan me-reload location Op
 Cek kesiapan kapan saja:
 
 ```text
-/llama opencode status
+/sena opencode status
 ```
 
 Kartu status menampilkan `Binary`, `Python MCP`, `Chrome`, `Skills`, `MCP Servers`, dan `Agents`.
@@ -129,8 +129,8 @@ Saat engine `opencode` dipakai pertama kali (atau setiap config berubah), bot ot
 
 1. Membaca password service dari `$HOME/.config/opencode/service.json` (override: `OPENCODE_SERVICE_CONFIG`).
 2. Menemukan URL service via `opencode service status` (binary dicari dinamis; override: `OPENCODE_BIN`).
-3. Menulis `$HOME/.llamalys-opencode/.opencode/opencode.jsonc` (override: `LLAMA_OPENCODE_WORKDIR`) dari template repo. Placeholder `{{PYTHON}}`, `{{NODE}}`, `{{CHROME}}`, `{{REPO}}`, dan `{{WORKDIR}}` diisi otomatis sesuai mesin:
-   - `instructions`: `llama-agent/soul.md`
+3. Menulis `$HOME/.sena-opencode/.opencode/opencode.jsonc` (override: `SENA_OPENCODE_WORKDIR`) dari template repo. Placeholder `{{PYTHON}}`, `{{NODE}}`, `{{CHROME}}`, `{{REPO}}`, dan `{{WORKDIR}}` diisi otomatis sesuai mesin:
+   - `instructions`: `sena-agent/soul.md`
    - `skills`: **auto-discovery** — semua folder `skills/*/SKILL.md` di repo
    - `mcp.servers`: **auto-discovery** dari manifest `mcp/servers.json` (mis. `wa_control` + `chrome_devtools`), `rea` disabled
    - `agents`: `wa-owner`, `wa-delegate`, `wa-user` + permission rules
@@ -169,7 +169,7 @@ lokasi bot. Server baru otomatis dimuat setelah reload location.
 Cek hasilnya:
 
 ```bash
-cd "$HOME/.llamalys-opencode"
+cd "$HOME/.sena-opencode"
 opencode debug config | grep -A5 '"skills"'
 opencode mcp list
 ```
@@ -177,16 +177,16 @@ opencode mcp list
 ### Lokasi runtime
 
 ```text
-/root/.llamalys-opencode/
+/root/.sena-opencode/
 └── .opencode/
     ├── opencode.jsonc            # digenerate otomatis (jangan diedit manual)
-    └── providers.runtime.json    # overlay provider dari /llama opencode addmodel
+    └── providers.runtime.json    # overlay provider dari /sena opencode addmodel
 ```
 
 Binding sesi:
 
 ```text
-llama-agent/sessions/store/opencode_session_bindings.json
+sena-agent/sessions/store/opencode_session_bindings.json
 ```
 
 ---
@@ -196,8 +196,8 @@ llama-agent/sessions/store/opencode_session_bindings.json
 Jika ingin memeriksa atau membuat manual:
 
 ```bash
-REPO="${BOT_DIR:-/root/LlamalysAgent}"   # ganti sesuai lokasi clone
-WORKDIR=/root/.llamalys-opencode
+REPO="${BOT_DIR:-/root/Sena}"   # ganti sesuai lokasi clone
+WORKDIR=/root/.sena-opencode
 mkdir -p "$WORKDIR/.opencode"
 sed -e "s|{{REPO}}|$REPO|g" -e "s|{{WORKDIR}}|$WORKDIR|g" \
   "$REPO/setup-tutor/templates/opencode/opencode.jsonc" \
@@ -215,7 +215,7 @@ Yang diharapkan:
 - `rea` → `disabled` (hanya di lokasi bot)
 - Agent `wa-owner`, `wa-delegate`, `wa-user` muncul
 - `skills` berisi 3 path repo
-- `instructions` berisi `llama-agent/soul.md`
+- `instructions` berisi `sena-agent/soul.md`
 
 ---
 
@@ -231,15 +231,15 @@ Saat pertama dipakai:
 Perintah:
 
 ```text
-/llama opencode model            # tampilkan model aktif + default + daftar
-/llama opencode models           # daftar lengkap (gratis dikelompokkan lebih dulu)
-/llama opencode models free      # hanya model gratis OpenCode
-/llama opencode model <nomor>    # pilih berdasarkan nomor
-/llama opencode model provider/model#variant
-/llama opencode variant                    # lihat variant model aktif + yang sedang dipakai
-/llama opencode variant high               # pakai variant reasoning "high" (sesuai katalog model)
-/llama opencode variant 2                  # pakai variant nomor 2 dari daftar
-/llama opencode variant default            # hapus pilihan variant (default model)
+/sena opencode model            # tampilkan model aktif + default + daftar
+/sena opencode models           # daftar lengkap (gratis dikelompokkan lebih dulu)
+/sena opencode models free      # hanya model gratis OpenCode
+/sena opencode model <nomor>    # pilih berdasarkan nomor
+/sena opencode model provider/model#variant
+/sena opencode variant                    # lihat variant model aktif + yang sedang dipakai
+/sena opencode variant high               # pakai variant reasoning "high" (sesuai katalog model)
+/sena opencode variant 2                  # pakai variant nomor 2 dari daftar
+/sena opencode variant default            # hapus pilihan variant (default model)
 ```
 
 Daftar model menampilkan penanda `[DEFAULT]` / `[AKTIF]`, label `[GRATIS]`, ID
@@ -248,7 +248,7 @@ Daftar model menampilkan penanda `[DEFAULT]` / `[AKTIF]`, label `[GRATIS]`, ID
 ### Menambah model kustom (wizard 7 langkah)
 
 ```text
-/llama opencode addmodel
+/sena opencode addmodel
 ```
 
 Wizard menanyakan berurutan:
@@ -264,18 +264,18 @@ Wizard menanyakan berurutan:
 Format inline:
 
 ```text
-/llama opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [context] [maxOutput]
+/sena opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [context] [maxOutput]
 ```
 
 Contoh:
 
 ```text
-/llama opencode addmodel 9router "DeepSeek V4 Flash" https://9router.stenly.id/v1 APIKEY deepseek-v4.1-flash 200000 8192
+/sena opencode addmodel 9router "DeepSeek V4 Flash" https://9router.stenly.id/v1 APIKEY deepseek-v4.1-flash 200000 8192
 ```
 
 **Mekanisme (tidak mengubah config global OpenCode):**
 
-1. Entry ditulis ke `$HOME/.llamalys-opencode/.opencode/providers.runtime.json`.
+1. Entry ditulis ke `$HOME/.sena-opencode/.opencode/providers.runtime.json`.
 2. `OpencodeBootstrap` me-merge overlay ke project config `.opencode/opencode.jsonc`
    (`providers.<id>.models.<modelID>.limit.context` & `.limit.output`).
 3. Bot memanggil `POST /api/location/reload` (tanpa restart OpenCode).
@@ -285,8 +285,8 @@ Contoh:
 Edit/hapus:
 
 ```text
-/llama opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
-/llama opencode delmodel <provider/model>
+/sena opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
+/sena opencode delmodel <provider/model>
 ```
 
 > Model gratis `opencode/*` memakai `apiKey: public` sehingga tidak butuh kredensial.
@@ -315,27 +315,27 @@ Owner-only tetap ditolak walau MCP dipanggil.
 Global:
 
 ```text
-/llama on | off | setresponse | status | skills | help
+/sena on | off | setresponse | status | skills | help
 ```
 
 Namespace OpenCode (semua fitur bisa juga dipanggil tanpa namespace):
 
 ```text
-/llama opencode status
-/llama opencode models | model [nomor|provider/model#variant]
-/llama opencode variant [nama|nomor|default]
-/llama opencode agents
-/llama opencode sessions
-/llama opencode resume [nomor|session_id]
-/llama opencode new | reset
-/llama opencode kill [all]
-/llama opencode mcp | tools
-/llama opencode providers
-/llama opencode server
-/llama opencode addmodel          # wizard 7 langkah
-/llama opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
-/llama opencode delmodel <provider/model>
-/llama opencode help
+/sena opencode status
+/sena opencode models | model [nomor|provider/model#variant]
+/sena opencode variant [nama|nomor|default]
+/sena opencode agents
+/sena opencode sessions
+/sena opencode resume [nomor|session_id]
+/sena opencode new | reset
+/sena opencode kill [all]
+/sena opencode mcp | tools
+/sena opencode providers
+/sena opencode server
+/sena opencode addmodel          # wizard 7 langkah
+/sena opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
+/sena opencode delmodel <provider/model>
+/sena opencode help
 ```
 
 ---
@@ -351,16 +351,16 @@ Namespace OpenCode (semua fitur bisa juga dipanggil tanpa namespace):
 | Model baru belum muncul | Registry butuh beberapa detik; `addmodel` sudah polling otomatis. |
 | Final kosong / placeholder hilang | Cek `opencode debug config`; pastikan `soul.md` & agents valid. |
 | Semua trigger gagal setelah reload plugin (`waitForConnected is not a function`) | Router SSE global lama tertinggal. Versi terbaru otomatis membuat ulang router (versioning) + guard; reload plugin sekali lagi bila masih terjadi. |
-| `[LLAMA ERROR] Step interrupted` saat memakai tool | `POST /api/location/reload` mematikan MCP lokasi (mis. `chrome_devtools`) di tengah turn. Versi terbaru menunda reload selama turn aktif; ulangi permintaan. |
+| `[SENA ERROR] Step interrupted` saat memakai tool | `POST /api/location/reload` mematikan MCP lokasi (mis. `chrome_devtools`) di tengah turn. Versi terbaru menunda reload selama turn aktif; ulangi permintaan. |
 | Sesi terus membuat ID baru | Cek `opencode_session_bindings.json` dan `GET /api/session/{id}`. |
-| Bot tidak merespons | Pastikan `llama-agent/config/settings.json` → `enabled: true` dan OpenCode service aktif. |
+| Bot tidak merespons | Pastikan `sena-agent/config/settings.json` → `enabled: true` dan OpenCode service aktif. |
 
 Log:
 
 ```bash
-journalctl -u llamalys-bot.service -f
+journalctl -u sena-bot.service -f
 opencode service status
-opencode debug config     # di /root/.llamalys-opencode
+opencode debug config     # di /root/.sena-opencode
 ```
 
 ---
@@ -369,21 +369,21 @@ opencode debug config     # di /root/.llamalys-opencode
 
 1. `opencode --version` → v2.x.
 2. `opencode service status` → URL aktif.
-3. `cd /root/.llamalys-opencode && opencode mcp list` → wa_control/chrome connected, rea disabled.
+3. `cd /root/.sena-opencode && opencode mcp list` → wa_control/chrome connected, rea disabled.
 4. `opencode debug agents` → wa-owner/wa-delegate/wa-user.
-5. `/llama opencode status` → ONLINE, model default gratis.
+5. `/sena opencode status` → ONLINE, model default gratis.
 7. Kirim pesan biasa → placeholder berubah menjadi jawaban.
 8. Kirim perintah yang memicu tool (mis. daftar grup) → tool berjalan & jawaban muncul.
-9. `/llama opencode kill` saat turn berjalan → guardrail.
+9. `/sena opencode kill` saat turn berjalan → guardrail.
 
 ---
 
 ## 10. Reset / Uninstall
 
-Config engine OpenCode berada di `$HOME/.llamalys-opencode`. Menghapus folder itu hanya menghapus
+Config engine OpenCode berada di `$HOME/.sena-opencode`. Menghapus folder itu hanya menghapus
 project config dan overlay provider milik bot; config global OpenCode tidak berubah.
 
 ```bash
-rm -rf "$HOME/.llamalys-opencode"
+rm -rf "$HOME/.sena-opencode"
 # bot akan membuat ulang config saat pesan berikutnya diproses
 ```

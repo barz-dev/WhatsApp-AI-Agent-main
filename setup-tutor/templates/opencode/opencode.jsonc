@@ -2,7 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
 
   "instructions": [
-    "{{REPO}}/llama-agent/soul.md"
+    "{{REPO}}/sena-agent/soul.md"
   ],
 
   "skills": [
@@ -48,7 +48,7 @@
   "agents": {
     "wa-owner": {
       "mode": "primary",
-      "description": "Llamalys WhatsApp owner agent (full access with sensitive-path guardrails)",
+      "description": "Sena WhatsApp owner agent (full access with sensitive-path guardrails)",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "deny" },
         { "action": "read", "resource": "*", "effect": "allow" },
@@ -79,7 +79,7 @@
 
     "wa-delegate": {
       "mode": "primary",
-      "description": "Llamalys WhatsApp group delegate (group tools only, no shell/edit)",
+      "description": "Sena WhatsApp group delegate (group tools only, no shell/edit)",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "deny" },
         { "action": "read", "resource": "*", "effect": "allow" },
@@ -104,7 +104,7 @@
 
     "wa-user": {
       "mode": "primary",
-      "description": "Llamalys WhatsApp regular user (read + web only, no MCP/shell/edit)",
+      "description": "Sena WhatsApp regular user (read + web only, no MCP/shell/edit)",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "deny" },
         { "action": "read", "resource": "{{WORKDIR}}/*", "effect": "allow" },

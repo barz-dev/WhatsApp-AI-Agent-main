@@ -1,6 +1,6 @@
-# Setup Tutor LlamalysAgent (OpenCode)
+# Setup Tutor Sena (OpenCode)
 
-Dokumentasi resmi untuk mendirikan dan mengonfigurasi **LlamalysAgent**: bot WhatsApp AI Agent yang berjalan murni di atas **engine OpenCode**, dengan dua MCP server native (`wa_control` & `chrome_devtools`).
+Dokumentasi resmi untuk mendirikan dan mengonfigurasi **Sena**: bot WhatsApp AI Agent yang berjalan murni di atas **engine OpenCode**, dengan dua MCP server native (`wa_control` & `chrome_devtools`).
 
 ## Daftar Panduan
 
@@ -19,7 +19,7 @@ Dokumentasi resmi untuk mendirikan dan mengonfigurasi **LlamalysAgent**: bot Wha
 - [SOUL.md](SOUL.md) dan [READY_TO_USE_SOUL.md](READY_TO_USE_SOUL.md): persona sistem siap pakai.
 - [setup.sh](setup.sh): installer otomatis (dependensi OS, Node, Chrome, MCP, OpenCode, lalu service bot via systemd atau pm2 di container).
 - [templates/opencode/opencode.jsonc](templates/opencode/opencode.jsonc): template project config OpenCode + permission agent.
-- [templates/llamalys-bot.service](templates/llamalys-bot.service): unit systemd untuk bot WhatsApp.
+- [templates/sena-bot.service](templates/sena-bot.service): unit systemd untuk bot WhatsApp.
 
 ## Prasyarat Singkat
 

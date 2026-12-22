@@ -5,7 +5,7 @@ session
 session_*
 data
 control/control_token
-llama-agent/sessions/store
+sena-agent/sessions/store
 lib/database/group_photos
 lib/database/stickers
 *.log

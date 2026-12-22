@@ -65,7 +65,7 @@ module.exports = {
 
         if (selectedCat === 'sena') {
             const senaPlugin = require('../sena/sena');
-            if (llamaPlugin && typeof senaPlugin.run === 'function') {
+            if (senaPlugin && typeof senaPlugin.run === 'function') {
                 return senaPlugin.run({ ...context, command: 'sena', args: ['help'] });
             }
         }

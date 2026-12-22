@@ -33,9 +33,9 @@ function cleanUserQuery(text, botNumber, sock) {
         q = q.replace(new RegExp(`@${botLidDigits}\\b`, 'g'), '');
     }
 
-    q = q.replace(/@llama\s*ly['’]s\s*\|\s*assistant/gi, '');
-    q = q.replace(/@(llama|noppo)\b/gi, '');
-    q = q.replace(/\b(noppo|llama)\b/gi, '');
+    q = q.replace(/@sena\s*ly['’]s\s*\|\s*assistant/gi, '');
+    q = q.replace(/@(sena|noppo)\b/gi, '');
+    q = q.replace(/\b(noppo|sena)\b/gi, '');
     q = q.replace(/\s+/g, ' ').trim();
     return q || 'Halo!';
 }
@@ -108,7 +108,7 @@ async function resolveMentionedDetails(context) {
     if (textMentions.length > 0 && groupMeta?.participants) {
         for (const tm of textMentions) {
             const cleanHandle = tm.replace(/^[@~]+/, '').toLowerCase();
-            if (!cleanHandle || cleanHandle === 'llama' || cleanHandle === 'noppo') continue;
+            if (!cleanHandle || cleanHandle === 'sena' || cleanHandle === 'noppo') continue;
             if (cleanDigits(cleanHandle) === botDigits || cleanDigits(cleanHandle) === botLidDigits) continue;
 
             const alreadyFound = results.some(r =>

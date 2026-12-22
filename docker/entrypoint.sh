@@ -4,7 +4,7 @@ set -euo pipefail
 
 export HOME="${HOME:-/data}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-mkdir -p "$HOME/.config/opencode" "$HOME/.llamalys-opencode"
+mkdir -p "$HOME/.config/opencode" "$HOME/.sena-opencode"
 
 cd /app
 

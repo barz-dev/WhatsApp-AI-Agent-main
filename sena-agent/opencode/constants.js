@@ -62,7 +62,7 @@ const CHROME_BIN = process.env.CHROME_PATH
     ])
     || '/opt/google/chrome/chrome';
 
-const WORKDIR = process.env.LLAMA_OPENCODE_WORKDIR || path.join(HOME, '.llamalys-opencode');
+const WORKDIR = process.env.SENA_OPENCODE_WORKDIR || path.join(HOME, '.sena-opencode');
 const PROJECT_CONFIG_DIR = path.join(WORKDIR, '.opencode');
 const PROJECT_CONFIG_FILE = path.join(PROJECT_CONFIG_DIR, 'opencode.jsonc');
 const PROVIDERS_OVERLAY_FILE = path.join(PROJECT_CONFIG_DIR, 'providers.runtime.json');
@@ -72,7 +72,7 @@ const MCP_MANIFEST_FILE = path.join(REPO_ROOT, 'mcp/servers.json');
 const SERVICE_CONFIG_FILE = process.env.OPENCODE_SERVICE_CONFIG || path.join(HOME, '.config/opencode/service.json');
 const SERVICE_USERNAME = 'opencode';
 
-const BINDINGS_FILE = path.join(REPO_ROOT, 'llama-agent/sessions/store/opencode_session_bindings.json');
+const BINDINGS_FILE = path.join(REPO_ROOT, 'sena-agent/sessions/store/opencode_session_bindings.json');
 
 const AGENTS = {
     OWNER: 'wa-owner',
@@ -80,8 +80,8 @@ const AGENTS = {
     USER: 'wa-user'
 };
 
-const SOURCE_TAG = 'llamalys-wa';
-const DEFAULT_TIMEOUT_MS = Number(process.env.LLAMA_OPENCODE_TIMEOUT_MS || 480000);
+const SOURCE_TAG = 'sena-wa';
+const DEFAULT_TIMEOUT_MS = Number(process.env.SENA_OPENCODE_TIMEOUT_MS || 480000);
 const SSE_RECONNECT_MS = 3000;
 const MAX_PROMPT_CHARS = 60000;
 

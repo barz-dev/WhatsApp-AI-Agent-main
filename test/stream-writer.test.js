@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const Writer = require('../llama-agent/streaming/WhatsAppStreamWriter');
+const Writer = require('../sena-agent/streaming/WhatsAppStreamWriter');
 
 test('stream writer sends an encrypted placeholder and secret edit envelope', async () => {
     const calls = [];

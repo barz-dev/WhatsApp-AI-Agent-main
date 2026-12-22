@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const LocationHelper = require('../llama-agent/utils/LocationHelper');
-const MediaInputHelper = require('../llama-agent/utils/MediaInputHelper');
-const PromptContextHelper = require('../llama-agent/utils/PromptContextHelper');
+const LocationHelper = require('../sena-agent/utils/LocationHelper');
+const MediaInputHelper = require('../sena-agent/utils/MediaInputHelper');
+const PromptContextHelper = require('../sena-agent/utils/PromptContextHelper');
 const api = require('../lib/group_control_api');
 const Cache = require('../lib/message_cache');
 

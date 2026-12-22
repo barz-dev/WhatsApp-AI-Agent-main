@@ -3,8 +3,8 @@ const fs = require('fs');
 
 const CHANNEL = '120363411722510507@newsletter';
 const FILES = [
-    '/barz/wa-agent/tmp/llama_media_1797811420982_hsv6gr.jpg',
-    '/barz/wa-agent/tmp/llama_media_1797811421436_aenylw.jpg'
+    '/barz/wa-agent/tmp/sena_media_1797811420982_hsv6gr.jpg',
+    '/barz/wa-agent/tmp/sena_media_1797811421436_aenylw.jpg'
 ];
 const CAPTION = `*𝗕𝗔𝗥𝗭 𝗩𝗣𝗦 - 𝗩𝗣𝗦 𝗟𝗶𝗻𝘂𝘅 𝗱𝗶 𝗣𝘁𝗲𝗿𝗼𝗱𝗮𝗰𝘁𝘆𝗹*
 

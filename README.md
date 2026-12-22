@@ -1,4 +1,4 @@
-# LlamalysAgent (v0.8.0) — OpenCode Edition
+# Sena (v0.8.0) — OpenCode Edition
 
 Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi-Device socket, running on the **OpenCode engine harness** with dual native Model Context Protocol (MCP) servers (`wa_control` + `chrome_devtools`, 99 tools).
 
@@ -12,7 +12,7 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 
 ## Evolution: Successor to the Legacy "Noppo" Architecture
 
-LlamalysAgent is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **Noppo**.
+Sena is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **Noppo**.
 
 ### Why Noppo Was Deprecated
 - **Monolithic & Coupled Design**: message handling, raw socket manipulation, prompt construction, and external tool calls lived in tangled handler loops.
@@ -20,7 +20,7 @@ LlamalysAgent is the complete rewrite and structural evolution of an earlier Wha
 - **Session Drift & State Pollution**: ongoing chat context across groups caused collisions, dropped turns, and memory leaks.
 - **Poor Maintainability**: small changes to instructions or capabilities broke unrelated commands.
 
-### The LlamalysAgent Solution
+### The Sena Solution
 - **Single AI Harness**: all AI turns run through the **OpenCode** engine (shared HTTP + SSE service) with per-chat session bindings, model catalog, MCP, and skills.
 - **Clean Layer Separation**: the Baileys socket gateway, the internal HTTP Control API, and the AI harness operate independently.
 - **Industry Standard Protocols**: external tools conform to the **Model Context Protocol (MCP)** via stdio JSON-RPC.
@@ -37,7 +37,7 @@ LlamalysAgent is the complete rewrite and structural evolution of an earlier Wha
                ▼
    [ llamabaileys Multi-Device Client ] ── (Incoming Message / Mention / Quoted Context)
                │
-               ├──► [ Llama Trigger & Listener ] (plugins/sena/listener.js)
+               ├──► [ Sena Trigger & Listener ] (plugins/sena/listener.js)
                │           │
                │           ▼
                │     [ OpencodeEngine.js ] ──► [ OpenCode Shared Service :49374 ]
@@ -83,7 +83,7 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 - **Strict isolation**: one chat = one session binding; per-chat concurrency guard; album buffering for multi-image turns.
 
 ### 3. Automatic OpenCode Bootstrap
-`OpencodeBootstrap.js` generates `~/.llamalys-opencode/.opencode/opencode.jsonc` from the repo template (MCP from `mcp/servers.json`, skills from `skills/`, persona `soul.md`, agents), disables the global `rea` MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
+`OpencodeBootstrap.js` generates `~/.sena-opencode/.opencode/opencode.jsonc` from the repo template (MCP from `mcp/servers.json`, skills from `skills/`, persona `soul.md`, agents), disables the global `rea` MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
 
 ### 4. Mention, LID, & Quoted Reply Context Enrichment
 `PromptContextHelper.js` strips invisible WhatsApp Unicode directional isolates, preserves tagged mentions (`@~name`, `@number`), resolves `@lid` identities to phone numbers/pushnames, and injects quoted reply context automatically.
@@ -101,7 +101,7 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 | [06. VPS Deployment SOP](setup-tutor/06_PANDUAN_KHUSUS_AI_AGENT_VPS_BARU.md) | Step-by-step autonomous deployment. |
 | [07. Maintenance & Troubleshooting](setup-tutor/07_MAINTENANCE_LOGS_DAN_TROUBLESHOOTING.md) | Logs, diagnostics, admin commands, common issues. |
 | [09. Setup OpenCode Engine](setup-tutor/09_SETUP_OPENCODE_ENGINE.md) | Shared service, SSE, auto-bootstrap, models, commands, troubleshooting. |
-| [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with Llama persona and moderation rules. |
+| [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with Sena persona and moderation rules. |
 | [One-Click Installer](setup-tutor/setup.sh) | Automated installer for dependencies, OpenCode, systemd/pm2 service, MCP. |
 
 ---
@@ -110,8 +110,8 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/glarceny/LlamalysAgent.git
-cd LlamalysAgent
+git clone https://github.com/glarceny/Sena.git
+cd Sena
 ```
 
 > **Prerequisite**: OpenCode is installed/detected by `setup.sh`, its shared service is started, and its project config is generated automatically. Bot and OpenCode service should run as the same user/HOME.
@@ -126,7 +126,7 @@ The script will:
 1. Install base OS packages (Node.js 22 LTS, Python 3, Google Chrome headless, FFmpeg).
 2. Create `~/venv-bot` with `httpx` + `mcp` and install npm dependencies for the bot and `mcp/chrome-devtools`.
 3. Detect/auto-install **OpenCode**, start its service, generate the dynamic project config, and validate `mcp list`/agents.
-4. Register `llamalys-bot.service` and execute MCP smoke tests.
+4. Register `sena-bot.service` and execute MCP smoke tests.
 
 ### 3. Configure Owner Number & Launch Bot
 Set your WhatsApp owner number in `control/settings.js`, then run:
@@ -153,29 +153,29 @@ Owner-only commands (also usable in groups where the Owner is present):
 ### Global
 | Command | Description |
 | :--- | :--- |
-| `.llama on` / `.llama off` | Enables or pauses Llama AI agent responses. |
-| `.llama setresponse [own\|all]` | Restricts responses to Owner only or allows all users. |
-| `.llama status` | Shows OpenCode server status, model, agents, MCP, SSE, bindings. |
-| `.llama skills` | Lists all independent bot skills in `skills/`. |
-| `.llama help` | Displays the complete command reference. |
+| `.sena on` / `.sena off` | Enables or pauses Sena AI agent responses. |
+| `.sena setresponse [own\|all]` | Restricts responses to Owner only or allows all users. |
+| `.sena status` | Shows OpenCode server status, model, agents, MCP, SSE, bindings. |
+| `.sena skills` | Lists all independent bot skills in `skills/`. |
+| `.sena help` | Displays the complete command reference. |
 
 ### OpenCode
 | Command | Description |
 | :--- | :--- |
-| `.llama opencode status` | Server status, active/default model, agents, MCP, SSE, bindings. |
-| `.llama opencode models [free]` | Lists models (free `opencode/*` first). |
-| `.llama opencode model [num\|provider/model#variant]` | Shows or switches the active model. |
-| `.llama opencode variant [nama\|nomor\|default]` | Lists/sets the model's reasoning variant. |
-| `.llama opencode agents` | Lists `wa-owner`, `wa-delegate`, `wa-user`. |
-| `.llama opencode sessions` / `resume [num\|id]` | Lists/rebinds per-chat sessions. |
-| `.llama opencode new` / `reset` | Removes the chat binding; next message creates a fresh session. |
-| `.llama opencode kill [all]` | Interrupts active turns via API. |
-| `.llama opencode mcp` / `tools` | Shows MCP servers and project config/skills summary. |
-| `.llama opencode providers` / `server` | Lists providers and shared-service URL/status. |
-| `.llama opencode addmodel [...]` | 7-step wizard or inline provider/model registration. |
-| `.llama opencode editmodel` / `delmodel` | Edits/removes custom provider models. |
+| `.sena opencode status` | Server status, active/default model, agents, MCP, SSE, bindings. |
+| `.sena opencode models [free]` | Lists models (free `opencode/*` first). |
+| `.sena opencode model [num\|provider/model#variant]` | Shows or switches the active model. |
+| `.sena opencode variant [nama\|nomor\|default]` | Lists/sets the model's reasoning variant. |
+| `.sena opencode agents` | Lists `wa-owner`, `wa-delegate`, `wa-user`. |
+| `.sena opencode sessions` / `resume [num\|id]` | Lists/rebinds per-chat sessions. |
+| `.sena opencode new` / `reset` | Removes the chat binding; next message creates a fresh session. |
+| `.sena opencode kill [all]` | Interrupts active turns via API. |
+| `.sena opencode mcp` / `tools` | Shows MCP servers and project config/skills summary. |
+| `.sena opencode providers` / `server` | Lists providers and shared-service URL/status. |
+| `.sena opencode addmodel [...]` | 7-step wizard or inline provider/model registration. |
+| `.sena opencode editmodel` / `delmodel` | Edits/removes custom provider models. |
 
-Every OpenCode subcommand also works without the namespace, e.g. `.llama models`, `.llama kill all`, `.llama agents`.
+Every OpenCode subcommand also works without the namespace, e.g. `.sena models`, `.sena kill all`, `.sena agents`.
 
 ### Moderation
 | Command | Description |
@@ -188,7 +188,7 @@ Every OpenCode subcommand also works without the namespace, e.g. `.llama models`
 ## Directory Layout
 
 ```text
-LlamalysAgent/
+Sena/
 ├── control/                             # HTTP Control API & bot settings
 │   └── settings.js                      # Owner numbers, bot name, pairing config
 ├── lib/                                 # Database managers, media store, group helpers
@@ -196,7 +196,7 @@ LlamalysAgent/
 │   ├── muted_manager.js                 # Per-group mute manager + admin checks
 │   ├── group_control_api.js             # Internal REST bridge for WhatsApp MCP
 │   └── message_cache.js                 # In-memory message store and quoted resolver
-├── llama-agent/                         # OpenCode engine integration
+├── sena-agent/                         # OpenCode engine integration
 │   ├── engine/OpencodeEngine.js         # HTTP/SSE client for OpenCode shared service
 │   ├── opencode/                        # Client, SSE, bootstrap, models, providers, agents, wizard
 │   ├── permissions/RoleManager.js       # OWNER / DELEGATE / USER resolution
@@ -212,8 +212,8 @@ LlamalysAgent/
 │   ├── smoke_test.py                    # WhatsApp MCP verification
 │   └── smoke_test_chrome.py             # Chrome DevTools MCP verification
 ├── plugins/                             # Extensible plugin system (18 plugins)
-│   ├── llama/listener.js                # AI trigger & concurrency guard
-│   ├── llama/llama.js                  # OpenCode admin & control commands
+│   ├── sena/listener.js                # AI trigger & concurrency guard
+│   ├── sena/sena.js                  # OpenCode admin & control commands
 │   ├── grup/mute.js                     # Group mute & auto-delete hook
 │   ├── owner/ban.js                     # Bot ban/unban commands
 │   └── kontrol/kontrol.js              # HTTP control API lifecycle

@@ -118,7 +118,7 @@ python3 mcp/smoke_test_chrome.py
 Paket: `autoclip-mcp` (dipasang di virtualenv terpisah `/root/venv-autoclip` agar tidak bentrok dengan dependensi `/root/venv-bot`).
 
 ### Cara Kerja:
-- Menyediakan pipeline *Zero API Key Mode* (`prepare_media` -> analisis transkrip oleh Llama -> `render_from_plan`) untuk memotong video panjang / link YouTube menjadi klip vertikal siap upload (Shorts, TikTok, Reels) lengkap dengan subtitle, cover, dan ZIP kit.
+- Menyediakan pipeline *Zero API Key Mode* (`prepare_media` -> analisis transkrip oleh Sena -> `render_from_plan`) untuk memotong video panjang / link YouTube menjadi klip vertikal siap upload (Shorts, TikTok, Reels) lengkap dengan subtitle, cover, dan ZIP kit.
 - Skill pendukung: `skills/autoclip` dan `skills/template-cloner`.
 
 ### Instalasi:
@@ -132,7 +132,7 @@ python3 -m venv /root/venv-autoclip
 ## 4. Registrasi MCP untuk Engine OpenCode (otomatis)
 
 Bot **tidak** memakai `opencode mcp add` global. Bot membuat project config khusus di
-`/root/.llamalys-opencode/.opencode/opencode.jsonc` yang menunjuk langsung ke server MCP repo:
+`/root/.sena-opencode/.opencode/opencode.jsonc` yang menunjuk langsung ke server MCP repo:
 
 ```jsonc
 "mcp": {
@@ -164,7 +164,7 @@ Catatan:
 - Verifikasi:
 
 ```bash
-cd /root/.llamalys-opencode
+cd /root/.sena-opencode
 opencode mcp list          # wa_control & chrome_devtools connected, rea disabled
 opencode debug agents      # wa-owner, wa-delegate, wa-user
 ```

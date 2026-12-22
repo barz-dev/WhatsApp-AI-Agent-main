@@ -1,8 +1,8 @@
 services:
   bot:
     build: .
-    image: llamalys-opencode:latest
-    container_name: llamalys-bot
+    image: sena-opencode:latest
+    container_name: sena-bot
     restart: unless-stopped
     stdin_open: true
     tty: true

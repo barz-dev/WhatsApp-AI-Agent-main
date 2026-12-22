@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ONE-CLICK INSTALLER: BARZ LLAMA AGENT (WHATSAPP + OPENCODE)
+# ONE-CLICK INSTALLER: BARZ SENA AGENT (WHATSAPP + OPENCODE)
 # Kompatibel: Ubuntu 22.04 / 24.04 / Debian (amd64 & arm64)
 #
 # Pemakaian:
@@ -10,7 +10,7 @@
 #
 # Env opsional:
 #   USE_PM2=1           paksa bot dikelola pm2 (default: systemd bila tersedia)
-#   PM2_NAME=...        nama proses pm2 (default: sena-byte)
+#   PM2_NAME=...        nama proses pm2 (default: sena)
 #   INSTALL_AUTOCLIP=0  lewati AutoClip MCP
 #
 # Script ini idempotent: aman dijalankan ulang berkali-kali.
@@ -28,7 +28,7 @@ BOT_NUMBER="${BOT_NUMBER:-}"
 INSTALL_AUTOCLIP="${INSTALL_AUTOCLIP:-1}"
 SKIP_PAIRING="${SKIP_PAIRING:-0}"
 USE_PM2="${USE_PM2:-auto}"
-PM2_NAME="${PM2_NAME:-sena-byte}"
+PM2_NAME="${PM2_NAME:-sena}"
 
 SUDO=()
 if [ "$(id -u)" -ne 0 ]; then
@@ -67,7 +67,7 @@ node_is_ok() {
 [ -f "$BOT_DIR/index.js" ] || die "index.js tidak ditemukan di $BOT_DIR (jalankan script dari dalam repo bot)."
 
 echo "=========================================================="
-echo "  MEMULAI SETUP OTOMATIS: BARZ LLAMA AGENT (OPENCODE)"
+echo "  MEMULAI SETUP OTOMATIS: BARZ SENA AGENT (OPENCODE)"
 echo "  Target User : $CURRENT_USER"
 echo "  Bot Path    : $BOT_DIR"
 echo "  Arsitektur  : $ARCH"
@@ -172,7 +172,7 @@ if ! "$OPENCODE_BIN" service status >/dev/null 2>&1; then
     warn "OpenCode service belum merespons; cek dengan: opencode service status"
 fi
 
-OC_WORKDIR="${LLAMA_OPENCODE_WORKDIR:-$USER_HOME/.llamalys-opencode}"
+OC_WORKDIR="${SENA_OPENCODE_WORKDIR:-$USER_HOME/.sena-opencode}"
 mkdir -p "$OC_WORKDIR/.opencode"
 PYTHON_BIN="$VENV_BOT/bin/python"
 NODE_BIN="$(command -v node)"
@@ -243,18 +243,18 @@ if [ "$SERVICE_MODE" = "systemd" ]; then
         -e "s|{{USER_HOME}}|$USER_HOME|g" \
         -e "s|{{BOT_DIR}}|$BOT_DIR|g" \
         -e "s|{{NODE_BIN}}|$NODE_BIN|g" \
-        "$BOT_DIR/setup-tutor/templates/llamalys-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/llamalys-bot.service >/dev/null
+        "$BOT_DIR/setup-tutor/templates/sena-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/sena-bot.service >/dev/null
     "${SUDO[@]}" systemctl daemon-reload
-    "${SUDO[@]}" systemctl enable llamalys-bot >/dev/null 2>&1 || true
-    ok "Unit llamalys-bot.service terpasang (systemd)"
+    "${SUDO[@]}" systemctl enable sena-bot >/dev/null 2>&1 || true
+    ok "Unit sena-bot.service terpasang (systemd)"
     if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
         pm2 delete "$PM2_NAME" >/dev/null 2>&1 || true
         warn "Proses pm2 '$PM2_NAME' lama dihapus agar tidak dobel dengan systemd"
     fi
 else
-    if have_systemd && [ -f /etc/systemd/system/llamalys-bot.service ]; then
-        "${SUDO[@]}" systemctl disable --now llamalys-bot >/dev/null 2>&1 || true
-        warn "Service systemd llamalys-bot dimatikan agar tidak dobel dengan pm2"
+    if have_systemd && [ -f /etc/systemd/system/sena-bot.service ]; then
+        "${SUDO[@]}" systemctl disable --now sena-bot >/dev/null 2>&1 || true
+        warn "Service systemd sena-bot dimatikan agar tidak dobel dengan pm2"
     fi
     if have_systemd; then
         "${SUDO[@]}" env PATH="$PATH" pm2 startup systemd -u "$CURRENT_USER" --hp "$USER_HOME" >/dev/null 2>&1 \
@@ -292,7 +292,7 @@ fi
 step "10/10" "Menjalankan bot + verifikasi MCP"
 start_bot() {
     if [ "$SERVICE_MODE" = "systemd" ]; then
-        "${SUDO[@]}" systemctl restart llamalys-bot
+        "${SUDO[@]}" systemctl restart sena-bot
     else
         ( cd "$BOT_DIR"
           if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
@@ -340,12 +340,12 @@ echo "  SETUP SELESAI"
 echo "  1. Owner number : $BOT_DIR/control/settings.js"
 echo "  2. Jalankan bot : cd $BOT_DIR && node index.js"
 if [ "$SERVICE_MODE" = "systemd" ]; then
-    echo "  3. Service      : sudo systemctl status llamalys-bot"
-    echo "  4. Log bot      : sudo journalctl -u llamalys-bot -f"
+    echo "  3. Service      : sudo systemctl status sena-bot"
+    echo "  4. Log bot      : sudo journalctl -u sena-bot -f"
 else
     echo "  3. Service      : pm2 status ($PM2_NAME)"
     echo "  4. Log bot      : pm2 logs $PM2_NAME"
 fi
-echo "  5. Cek AI       : /llama opencode status   (dari WhatsApp Owner)"
+echo "  5. Cek AI       : /sena opencode status   (dari WhatsApp Owner)"
 echo "  Panduan lengkap : $BOT_DIR/setup-tutor/09_SETUP_OPENCODE_ENGINE.md"
 echo "=========================================================="

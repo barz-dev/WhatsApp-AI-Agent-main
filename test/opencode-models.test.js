@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const OpencodeModels = require('../llama-agent/opencode/OpencodeModels');
+const OpencodeModels = require('../sena-agent/opencode/OpencodeModels');
 
 const MODEL_WITH_VARIANTS = {
     providerID: 'opencode',

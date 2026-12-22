@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const SecretEdit = require('../llama-agent/streaming/SecretEdit');
+const SecretEdit = require('../sena-agent/streaming/SecretEdit');
 const { decryptMessageEdit } = require('llamabaileys/lib/Utils/process-message.js');
 
 test('secret edit encrypts and decrypts with the original message secret', () => {

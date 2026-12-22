@@ -9,7 +9,7 @@ WhatsApp yang berebut, dan aksi tetap dieksekusi oleh socket yang sudah login.
 Env:
   WA_CONTROL_URL    default http://127.0.0.1:5685
   WA_CONTROL_TOKEN  opsional; kalau kosong dibaca dari
-                    /LlamaAgentHermes/control/control_token
+                    /SenaAgentHermes/control/control_token
 """
 
 from __future__ import annotations 
@@ -317,7 +317,7 @@ sender :str ="",
 @server .tool (
 description =(
 "Ambil pesan terbaru dari grup-grup WhatsApp yang dimasuki bot (khusus Verified Owner, bisa dipanggil dari chat/DM mana pun). "
-"Isi group_queries (daftar nama grup atau JID grup, misal ['Llama labs', 'Grup A']) untuk mengambil grup spesifik saja sesuai permintaan; "
+"Isi group_queries (daftar nama grup atau JID grup, misal ['Sena labs', 'Grup A']) untuk mengambil grup spesifik saja sesuai permintaan; "
 "jika dikosongkan, mengambil ringkasan dari seluruh grup aktif di cache."
 )
 )
@@ -1201,7 +1201,7 @@ def wa_delegate_list(
         "'remind' / 'message' (kirim pesan proaktif + auto-tag mentions), "
         "'group_close' (tutup grup otomatis + opsional pesan pengumuman/tag), "
         "'group_open' (buka grup otomatis + opsional pesan pengumuman/tag), "
-        "'agent_task' (KHUSUS OWNER: jalankan instruksi prompt penuh secara otonom oleh Llama Agent saat jatuh tempo, bisa pakai tool/MCP). "
+        "'agent_task' (KHUSUS OWNER: jalankan instruksi prompt penuh secara otonom oleh Sena Agent saat jatuh tempo, bisa pakai tool/MCP). "
         "Waktu eksekusi (pilih salah satu): delay_minutes, delay_seconds, run_at ('YYYY-MM-DD HH:MM' atau 'HH:MM' WIB), atau cron_expr (5 kolom WIB). "
         "repeat: 'once' (default), 'hourly', 'daily', 'weekly', 'interval_minutes' (butuh interval_minutes), atau 'cron'. "
         "mentions: daftar nomor/tag/nama anggota yang ingin di-tag duluan oleh bot saat pesan/aksi terkirim."

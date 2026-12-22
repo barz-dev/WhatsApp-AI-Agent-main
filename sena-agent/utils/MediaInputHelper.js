@@ -21,7 +21,7 @@ function cleanupOldTempFiles() {
         if (!fs.existsSync(TMP_DIR)) return;
         const now = Date.now();
         for (const name of fs.readdirSync(TMP_DIR)) {
-            if (!name.startsWith('llama_media_')) continue;
+            if (!name.startsWith('sena_media_')) continue;
             const full = path.join(TMP_DIR, name);
             try {
                 const st = fs.statSync(full);
@@ -268,8 +268,8 @@ function transcribeAudioFile(filePath) {
             return resolve({ success: false, error: 'voice_transcribe.py tidak ditemukan' });
         }
         const candidates = [
-            process.env.LLAMA_PYTHON,
-            '/barz/.llamalys-opencode/venv-stt/bin/python',
+            process.env.SENA_PYTHON,
+            '/barz/.sena-opencode/venv-stt/bin/python',
             '/root/venv-bot/bin/python',
             '/barz/venv-bot/bin/python',
             'python3'
@@ -333,7 +333,7 @@ async function processMediaItem(mediaInfo, sourceLabel) {
         }
 
         const ext = guessExtension(mediaInfo);
-        const safeName = `llama_media_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
+        const safeName = `sena_media_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
         const localPath = path.join(TMP_DIR, safeName);
         fs.writeFileSync(localPath, dl.buffer);
 

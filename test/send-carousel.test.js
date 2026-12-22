@@ -46,7 +46,7 @@ test('kirim carousel 2 gambar dengan caption', async () => {
     const { sock, calls } = makeSock();
     const res = await api.sendCarousel(sock, GROUP, {
         text: 'Pilihan gambar',
-        footer: 'Llama',
+        footer: 'Sena',
         cards: [
             { filePath: IMG1, caption: 'Gambar satu' },
             { filePath: IMG2, caption: 'Gambar dua', footer: 'Promo' }
@@ -57,7 +57,7 @@ test('kirim carousel 2 gambar dengan caption', async () => {
     assert.equal(res.cards, 2);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].payload.text, 'Pilihan gambar');
-    assert.equal(calls[0].payload.footer, 'Llama');
+    assert.equal(calls[0].payload.footer, 'Sena');
     assert.equal(calls[0].payload.cards.length, 2);
     assert.ok(Buffer.isBuffer(calls[0].payload.cards[0].image));
     assert.equal(calls[0].payload.cards[0].caption, 'Gambar satu');

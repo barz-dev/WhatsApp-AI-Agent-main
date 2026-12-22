@@ -1,12 +1,12 @@
 # 06. PANDUAN KHUSUS AI AGENT DI VPS BARU (AI RUNBOOK)
 
-Dokumen ini adalah *Standard Operating Procedure* yang bisa dieksekusi mandiri oleh AI Agent saat diminta mengonfigurasi LlamalysAgent di server VPS baru.
+Dokumen ini adalah *Standard Operating Procedure* yang bisa dieksekusi mandiri oleh AI Agent saat diminta mengonfigurasi Sena di server VPS baru.
 
 ---
 
 ## 1. Identifikasi Konteks Kerja
 
-LlamalysAgent adalah **WhatsApp AI Agent (Llama)** yang berjalan murni di atas **engine OpenCode**.
+Sena adalah **WhatsApp AI Agent (Sena)** yang berjalan murni di atas **engine OpenCode**.
 
 Terdiri dari 3 entitas yang harus aktif:
 1. **OpenCode Shared Service** (HTTP + SSE, default `127.0.0.1:49374`) — mengelola model LLM, sesi, agent, MCP, dan skills.
@@ -19,7 +19,7 @@ Terdiri dari 3 entitas yang harus aktif:
 
 ### Langkah 1: Masuk ke Direktori Bot
 ```bash
-cd /path/ke/LlamalysAgent
+cd /path/ke/Sena
 pwd
 ```
 
@@ -36,14 +36,14 @@ Script ini akan:
 - Membuat `~/venv-bot` + dependensi MCP Python.
 - Memasang dependensi npm di root dan `mcp/chrome-devtools`.
 - Mendeteksi/memasang OpenCode, menyalakan service, dan membuat project config.
-- Memasang unit systemd `llamalys-bot.service` - atau otomatis fallback ke **pm2** kalau container tanpa systemd (Pterodactyl/PRoot).
+- Memasang unit systemd `sena-bot.service` - atau otomatis fallback ke **pm2** kalau container tanpa systemd (Pterodactyl/PRoot).
 
 ### Langkah 3: Verifikasi OpenCode
 ```bash
 opencode --version
 opencode service status
-ls -l /root/.llamalys-opencode/.opencode/opencode.jsonc
-cd /root/.llamalys-opencode
+ls -l /root/.sena-opencode/.opencode/opencode.jsonc
+cd /root/.sena-opencode
 opencode mcp list        # wa_control & chrome_devtools connected
 opencode debug agents    # wa-owner, wa-delegate, wa-user
 ```
@@ -69,29 +69,29 @@ Ambil kode pairing 8 digit dari log terminal, lalu masukkan di WhatsApp HP: **Pe
 
 Setelah log menampilkan `==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <==`, hentikan proses foreground lalu jalankan sebagai service:
 ```bash
-sudo systemctl start llamalys-bot
-sudo systemctl status llamalys-bot
+sudo systemctl start sena-bot
+sudo systemctl status sena-bot
 
 # tanpa systemd (container/Pterodactyl):
-pm2 start index.js --name sena-byte && pm2 save
+pm2 start index.js --name sena && pm2 save
 pm2 status
 ```
 
 ### Langkah 7: Pengujian Operasional
 Kirim pesan WhatsApp:
-- Ketik `halo llama` atau tag bot.
-- Verifikasi bot menjawab dengan identitas Llama dan streaming berjalan.
+- Ketik `halo sena` atau tag bot.
+- Verifikasi bot menjawab dengan identitas Sena dan streaming berjalan.
 
 ---
 
 ## 3. Verifikasi OpenCode di WhatsApp (Owner)
 
 ```text
-/llama opencode status
-/llama opencode models
-/llama opencode model <nomor|provider/model#variant>
-/llama opencode agents
-/llama opencode mcp
+/sena opencode status
+/sena opencode models
+/sena opencode model <nomor|provider/model#variant>
+/sena opencode agents
+/sena opencode mcp
 ```
 
 Yang diharapkan: server ONLINE, model default gratis (`opencode/*`), agent `wa-owner` aktif, lalu kirim pesan biasa untuk memastikan placeholder berubah menjadi jawaban. Detail lengkap: [09_SETUP_OPENCODE_ENGINE.md](09_SETUP_OPENCODE_ENGINE.md).
@@ -100,5 +100,5 @@ Yang diharapkan: server ONLINE, model default gratis (`opencode/*`), agent `wa-o
 
 ## 4. Opsional: AutoClip MCP & Skills
 
-- Skills independen tersimpan di `skills/` (`skills/skills.md`, `skills/autoclip/`, `skills/template-cloner/`, `skills/taste-skill/`) dan dipakai engine OpenCode (cek via `/llama skills`).
+- Skills independen tersimpan di `skills/` (`skills/skills.md`, `skills/autoclip/`, `skills/template-cloner/`, `skills/taste-skill/`) dan dipakai engine OpenCode (cek via `/sena skills`).
 - AutoClip (video clipping) memakai `/root/venv-autoclip` + `autoclip-mcp`; entry MCP-nya bisa ditambahkan ke `mcp/servers.json` bila ingin dipakai.

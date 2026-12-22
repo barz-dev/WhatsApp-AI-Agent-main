@@ -1,13 +1,13 @@
 # 05. SETUP WHATSAPP BOT DAN PAIRING NOMOR
 
-Dokumen ini menjelaskan konfigurasi bot WhatsApp LlamalysAgent, nomor Owner, dan pairing nomor bot ke WhatsApp Multi-Device.
+Dokumen ini menjelaskan konfigurasi bot WhatsApp Sena, nomor Owner, dan pairing nomor bot ke WhatsApp Multi-Device.
 
 ---
 
 ## 1. Instalasi Dependensi Node.js
 
 ```bash
-cd /path/ke/LlamalysAgent
+cd /path/ke/Sena
 npm ci        # atau: npm install
 ```
 
@@ -20,7 +20,7 @@ Edit `control/settings.js`:
 ```javascript
 global.owner = ["628xxxxxxxxxx"]   // nomor Owner, tanpa + atau spasi
 global.prefix = "/"
-global.botname = "Llama ly's Support"
+global.botname = "Sena ly's Support"
 ```
 
 Atau biarkan `setup.sh` yang mengisi otomatis:
@@ -70,17 +70,17 @@ Sesi WhatsApp disimpan di folder `session/`. Jika sesi dicabut (401), folder dip
 
 ### systemd (kalau tersedia):
 ```bash
-sudo systemctl start llamalys-bot
-sudo systemctl status llamalys-bot
-journalctl -u llamalys-bot -f
+sudo systemctl start sena-bot
+sudo systemctl status sena-bot
+journalctl -u sena-bot -f
 ```
 
 ### PM2 (fallback otomatis di container/Pterodactyl tanpa systemd):
 ```bash
 sudo npm install -g pm2      # kalau belum ada
-pm2 start index.js --name sena-byte
+pm2 start index.js --name sena
 pm2 save
 pm2 status
-pm2 logs sena-byte
+pm2 logs sena
 ```
 Catatan: `pm2 startup` butuh systemd - di container biarkan saja, cukup `pm2 save` (panel akan restore prosesnya saat restart).

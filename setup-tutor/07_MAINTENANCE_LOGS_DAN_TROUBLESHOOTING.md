@@ -9,7 +9,7 @@ Dokumen ini berisi panduan pemeliharaan operasional, pemantauan log sistem, peri
 ### A. Memantau Log OpenCode (Backend AI)
 ```bash
 opencode service status
-journalctl -u llamalys-bot -f --no-pager
+journalctl -u sena-bot -f --no-pager
 ```
 Log bot menampilkan inisialisasi engine, pemanggilan MCP tools oleh agent, durasi inferensi, dan error SSE/sesi.
 
@@ -25,28 +25,28 @@ tail -f output.log
 
 ---
 
-## 2. Perintah Administrasi Llama di Chat WhatsApp
+## 2. Perintah Administrasi Sena di Chat WhatsApp
 
 Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsApp (baik di DM maupun di grup):
 
-- `.llama on`: Mengaktifkan respons agent Llama.
-- `.llama off`: Menonaktifkan sementara agent Llama (bot Baileys tetap aktif, tetapi Llama tidak merespons chat).
-- `.llama status`: Menampilkan status kesehatan engine aktif, model, dan konfigurasi saat ini.
-- `.llama skills`: Menampilkan daftar seluruh *skills* independen di folder `skills/` (`skills/skills.md`, berlaku untuk engine OpenCode).
-- `.llama kill`: Membatalkan / menghentikan turn streaming yang sedang berjalan di chat saat ini.
-- `.llama kill all`: Membatalkan seluruh streaming aktif di semua chat sekaligus.
-- `.llama models`: Melihat daftar model OpenCode yang tersedia beserta nomor urut, variant, dan batas konteksnya.
-- `.llama model <nomor|provider/model#variant>`: Mengganti model aktif secara instan dan menerapkannya ke sesi chat ini.
-- `.llama variant [nama|nomor|default]`: Melihat atau memilih reasoning variant untuk model aktif.
-- `.llama addmodel`: Menambah model baru via Wizard 7 langkah atau inline `.llama addmodel <provider> <name> <baseURL> <apiKey> <modelId> [ctx] [max]`.
-- `.llama editmodel <provider/model> <field> <nilai>`: Mengubah metadata provider overlay (`name`, `baseurl`, `apikey`, `ctx`, `max`).
-- `.llama delmodel <provider/model>`: Menghapus model dari overlay.
-- `.llama newsession` / `.llama reset`: Mereset binding sesi OpenCode untuk chat saat ini agar percakapan dimulai dari awal.
-- `.llama sessions` / `.llama resume [nomor|session_id]`: Melihat atau memulihkan sesi OpenCode.
-- `.llama agents`: Melihat agent `wa-owner`, `wa-delegate`, `wa-user`.
-- `.llama providers` / `.llama server`: Melihat provider dan status shared service OpenCode.
-- `.llama mcp` / `.llama tools`: Melihat MCP server dan ringkasan config.
-- `.llama help`: Daftar lengkap perintah.
+- `.sena on`: Mengaktifkan respons agent Sena.
+- `.sena off`: Menonaktifkan sementara agent Sena (bot Baileys tetap aktif, tetapi Sena tidak merespons chat).
+- `.sena status`: Menampilkan status kesehatan engine aktif, model, dan konfigurasi saat ini.
+- `.sena skills`: Menampilkan daftar seluruh *skills* independen di folder `skills/` (`skills/skills.md`, berlaku untuk engine OpenCode).
+- `.sena kill`: Membatalkan / menghentikan turn streaming yang sedang berjalan di chat saat ini.
+- `.sena kill all`: Membatalkan seluruh streaming aktif di semua chat sekaligus.
+- `.sena models`: Melihat daftar model OpenCode yang tersedia beserta nomor urut, variant, dan batas konteksnya.
+- `.sena model <nomor|provider/model#variant>`: Mengganti model aktif secara instan dan menerapkannya ke sesi chat ini.
+- `.sena variant [nama|nomor|default]`: Melihat atau memilih reasoning variant untuk model aktif.
+- `.sena addmodel`: Menambah model baru via Wizard 7 langkah atau inline `.sena addmodel <provider> <name> <baseURL> <apiKey> <modelId> [ctx] [max]`.
+- `.sena editmodel <provider/model> <field> <nilai>`: Mengubah metadata provider overlay (`name`, `baseurl`, `apikey`, `ctx`, `max`).
+- `.sena delmodel <provider/model>`: Menghapus model dari overlay.
+- `.sena newsession` / `.sena reset`: Mereset binding sesi OpenCode untuk chat saat ini agar percakapan dimulai dari awal.
+- `.sena sessions` / `.sena resume [nomor|session_id]`: Melihat atau memulihkan sesi OpenCode.
+- `.sena agents`: Melihat agent `wa-owner`, `wa-delegate`, `wa-user`.
+- `.sena providers` / `.sena server`: Melihat provider dan status shared service OpenCode.
+- `.sena mcp` / `.sena tools`: Melihat MCP server dan ringkasan config.
+- `.sena help`: Daftar lengkap perintah.
 - `.ban` / `.unban` / `.listban`: Mem-ban atau membuka ban pengguna dari bot (Owner-only).
 - `.mute` / `.unmute` / `.listmute`: Mem-mute anggota di grup agar setiap pesannya otomatis dihapus (wajib bot Admin).
 
@@ -56,7 +56,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 
 ### Kendala 1: Status Pesan Berhenti Mengedit atau Tertinggal "Sedang Berpikir"
 - **Penyebab**: Batasan frekuensi edit pesan dari server WhatsApp Meta (`rate-overlimit`) atau koneksi soket sempat reconnect.
-- **Solusi**: Sistem sudah dilengkapi fallback retry dan jeda aman (debounce 1200ms). Timeout turn sudah ditingkatkan menjadi 8 menit. Jika turn terasa macet, ketik `.llama kill` di chat.
+- **Solusi**: Sistem sudah dilengkapi fallback retry dan jeda aman (debounce 1200ms). Timeout turn sudah ditingkatkan menjadi 8 menit. Jika turn terasa macet, ketik `.sena kill` di chat.
 
 ### Kendala 2: Error "OpenCode service tidak terhubung"
 - **Penyebab**: Shared service OpenCode mati atau sedang restart.
@@ -85,7 +85,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 
 ## Troubleshooting Engine OpenCode
 
-### Kendala 1: `/llama opencode status` → OFFLINE
+### Kendala 1: `/sena opencode status` → OFFLINE
 - **Penyebab**: Shared service OpenCode tidak berjalan / URL berubah.
 - **Solusi**:
   ```bash
@@ -106,7 +106,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Protokol FastMCP baru (`2026-07-28`) belum diset pada config project.
 - **Solusi**: Template repo sudah memuat `"protocol": "2026-07-28"`. Pastikan config terbaru:
   ```bash
-  cd /root/.llamalys-opencode
+  cd /root/.sena-opencode
   grep -n 'protocol' .opencode/opencode.jsonc
   opencode mcp list
   ```
@@ -115,7 +115,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Config project belum termuat / dibaca dari lokasi lain.
 - **Solusi**:
   ```bash
-  cd /root/.llamalys-opencode
+  cd /root/.sena-opencode
   opencode debug config | head -40
   opencode mcp list
   ```
@@ -125,19 +125,19 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Registry model butuh beberapa detik untuk refresh.
 - **Solusi**: Command sudah polling otomatis. Jika masih belum, cek:
   ```bash
-  cd /root/.llamalys-opencode
+  cd /root/.sena-opencode
   cat .opencode/providers.runtime.json
   grep -n testdummy .opencode/opencode.jsonc
   ```
-  Lalu jalankan `/llama opencode providers`.
+  Lalu jalankan `/sena opencode providers`.
 
 ### Kendala 6: Sesi OpenCode terus membuat ID baru
 - **Penyebab**: Binding hilang/terhapus atau sesi server 404.
-- **Solusi**: Cek `llama-agent/sessions/store/opencode_session_bindings.json`; gunakan `/llama opencode sessions` dan `/llama opencode reset` bila perlu.
+- **Solusi**: Cek `sena-agent/sessions/store/opencode_session_bindings.json`; gunakan `/sena opencode sessions` dan `/sena opencode reset` bila perlu.
 
 ### Kendala 7: Placeholder hilang tanpa jawaban
 - **Penyebab**: Turn memang tidak menghasilkan teks (mis. hanya tool tanpa balasan) atau config project invalid.
-- **Solusi**: Cek `opencode debug config`, pastikan `soul.md`/agents valid; lihat log `journalctl -u llamalys-bot.service -f`.
+- **Solusi**: Cek `opencode debug config`, pastikan `soul.md`/agents valid; lihat log `journalctl -u sena-bot.service -f`.
 
 ---
 
@@ -151,27 +151,27 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
   - 401: sesi dipindah ke `session_loggedout_<timestamp>` lalu proses keluar, sehingga start berikutnya meminta pairing.
 - **Cek**:
   ```bash
-  systemctl is-active llamalys-bot
-  journalctl -u llamalys-bot -n 120 --no-pager | grep -E 'BERHASIL TERHUBUNG|Koneksi terputus|WATCHDOG|BAILEYS PATCH|logged out'
+  systemctl is-active sena-bot
+  journalctl -u sena-bot -n 120 --no-pager | grep -E 'BERHASIL TERHUBUNG|Koneksi terputus|WATCHDOG|BAILEYS PATCH|logged out'
   ```
 - Jika muncul `PAIRING CODE`, masukkan kode di WhatsApp nomor bot. Jika tidak, restart service:
   ```bash
-  systemctl restart llamalys-bot
+  systemctl restart sena-bot
   # atau pm2 (container):
-  pm2 restart sena-byte
+  pm2 restart sena
   ```
 
 ### Koneksi 2: Pesan “Anda mengirim/menerima pesan di edit” berulang
 - **Penyebab**: `WhatsAppStreamWriter` mengirim edit legacy (`protocolMessage`) padahal client WhatsApp modern memakai envelope `secretEncryptedMessage`/`MESSAGE_EDIT`.
 - **Perbaikan**:
-  - `llama-agent/streaming/SecretEdit.js` mengenkripsi edit dengan `messageSecret` asli (HKDF + AES-GCM);
+  - `sena-agent/streaming/SecretEdit.js` mengenkripsi edit dengan `messageSecret` asli (HKDF + AES-GCM);
   - placeholder dikirim raw dengan `messageContextInfo.messageSecret`;
   - tanpa cap edit / throttle global; cadence asli 1,5 dtk minimum dan flush 2,2 dtk;
   - jika secret edit gagal, circuit breaker mematikan edit dan final dikirim sebagai pesan baru;
   - timeout turn default `0` = tanpa batas (OpenCode).
 - **Cek log**:
   ```bash
-  journalctl -u llamalys-bot -n 200 --no-pager | grep -E 'STREAM WRITER|failed to decrypt secretEncryptedMessage'
+  journalctl -u sena-bot -n 200 --no-pager | grep -E 'STREAM WRITER|failed to decrypt secretEncryptedMessage'
   ```
   `failed to decrypt ... MESSAGE_EDIT` dari edit bot sendiri seharusnya tidak muncul lagi setelah patch ini.
 
@@ -181,7 +181,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Perbaikan**: `lib/identity.js` me-resolve `session/lid-mapping-<lid>_reverse.json` sebelum menentukan creator; `index.js` memakainya.
 - **Cek cepat**:
   ```bash
-  journalctl -u llamalys-bot -n 200 --no-pager | grep -aE "BERHASIL TERHUBUNG|PLUGIN AUTO-LOAD|Error"
+  journalctl -u sena-bot -n 200 --no-pager | grep -aE "BERHASIL TERHUBUNG|PLUGIN AUTO-LOAD|Error"
   ```
   Jika tidak ada error dan pesan masuk ke cache (`wa_message_recent`) tetapi tidak ada balasan, periksa mode bot.
 - **Solusi**: kirim `.public` dari nomor Owner, atau restart service (mode kembali public).
