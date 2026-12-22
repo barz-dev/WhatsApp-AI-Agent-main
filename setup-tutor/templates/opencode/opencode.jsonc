@@ -68,9 +68,9 @@
         { "action": "read", "resource": "*agy_accounts.json", "effect": "deny" },
         { "action": "read", "resource": "*session/*", "effect": "deny" },
         { "action": "edit", "resource": "*session/*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
         { "action": "external_directory", "resource": "{{REPO}}/*", "effect": "allow" },
         { "action": "external_directory", "resource": "{{WORKDIR}}/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "*", "effect": "deny" },
         { "action": "question", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
         { "action": "execute", "resource": "*", "effect": "deny" }
