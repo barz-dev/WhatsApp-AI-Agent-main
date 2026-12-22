@@ -1,7 +1,7 @@
 // ===================================================
-//  .ping - latensi + uptime dalam satu kartu canvas
+//  .ping - latensi + status sistem dalam kartu canvas
 // ===================================================
-const { renderStatusCard, formatUptimeShort } = require('../../lib/status_card');
+const { renderStatusCard, collectSystemStats, formatUptimeShort } = require('../../lib/status_card');
 
 function latencyFromMessage(m) {
     const raw = m?.messageTimestamp;
@@ -16,26 +16,23 @@ module.exports = {
     name: 'ping',
     category: 'main',
     command: ['ping'],
-    description: 'Cek latensi & uptime bot (kartu canvas)',
+    description: 'Cek latensi & status sistem bot (kartu canvas)',
     run: async (context) => {
         const { sock, m, reply, botName = 'Sena Byte', botVersion = '' } = context;
         try {
             const latencyMs = latencyFromMessage(m);
-            const uptimeSec = process.uptime();
+            const stats = await collectSystemStats();
             const image = await renderStatusCard({
                 mode: 'ping',
                 latencyMs,
-                uptimeSec,
-                memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
-                pid: process.pid,
-                nodeVersion: process.version,
+                stats,
                 botName,
                 botVersion
             });
             return await sock.sendMessage(m.chat, {
                 image,
                 mimetype: 'image/png',
-                caption: `\`「 ${botName} 」\`\n> *Pong!* ${latencyMs} ms\n> Uptime: *${formatUptimeShort(uptimeSec)}*`
+                caption: `\`「 ${botName} 」\`\n> *Pong!* ${latencyMs} ms\n> Uptime: *${formatUptimeShort(stats.processUptime)}*`
             }, { quoted: m });
         } catch (err) {
             console.error('[PING]', err);

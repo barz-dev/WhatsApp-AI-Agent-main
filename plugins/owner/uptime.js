@@ -1,7 +1,7 @@
 // ===================================================
 //  .uptime - kartu canvas uptime + resource bot
 // ===================================================
-const { renderStatusCard, formatUptimeShort } = require('../../lib/status_card');
+const { renderStatusCard, collectSystemStats, formatUptimeShort } = require('../../lib/status_card');
 
 module.exports = {
     name: 'uptime',
@@ -12,21 +12,17 @@ module.exports = {
     run: async (context) => {
         const { sock, m, reply, botName = 'Sena Byte', botVersion = '' } = context;
         try {
-            const uptimeSec = process.uptime();
+            const stats = await collectSystemStats();
             const image = await renderStatusCard({
                 mode: 'uptime',
-                latencyMs: 0,
-                uptimeSec,
-                memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
-                pid: process.pid,
-                nodeVersion: process.version,
+                stats,
                 botName,
                 botVersion
             });
             return await sock.sendMessage(m.chat, {
                 image,
                 mimetype: 'image/png',
-                caption: `\`「 ${botName} 」\`\n> Uptime: *${formatUptimeShort(uptimeSec)}*\n> Memory: *${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB*`
+                caption: `\`「 ${botName} 」\`\n> Uptime: *${formatUptimeShort(stats.processUptime)}*\n> Memory: *${Math.round(stats.processRss / 1024 / 1024)} MB*`
             }, { quoted: m });
         } catch (err) {
             console.error('[UPTIME]', err);
