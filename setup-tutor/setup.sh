@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # ONE-CLICK INSTALLER: BARZ LLAMA AGENT (WHATSAPP + OPENCODE)
-# Kompatibel: Ubuntu 22.04 / 24.04 / Debian
+# Kompatibel: Ubuntu 22.04 / 24.04 / Debian (amd64 & arm64)
 #
 # Pemakaian:
 #   bash setup-tutor/setup.sh
 #   OWNER_NUMBER=62xxx BOT_NUMBER=62yyy bash setup-tutor/setup.sh
 #   SKIP_PAIRING=1 bash setup-tutor/setup.sh
+#
+# Env opsional:
+#   USE_PM2=1           paksa bot dikelola pm2 (default: systemd bila tersedia)
+#   PM2_NAME=...        nama proses pm2 (default: sena-byte)
+#   INSTALL_AUTOCLIP=0  lewati AutoClip MCP
+#
+# Script ini idempotent: aman dijalankan ulang berkali-kali.
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -14,116 +21,139 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 USER_HOME="$HOME"
 CURRENT_USER="$(whoami)"
+ARCH="$(uname -m)"
 
 OWNER_NUMBER="${OWNER_NUMBER:-}"
 BOT_NUMBER="${BOT_NUMBER:-}"
 INSTALL_AUTOCLIP="${INSTALL_AUTOCLIP:-1}"
 SKIP_PAIRING="${SKIP_PAIRING:-0}"
+USE_PM2="${USE_PM2:-auto}"
+PM2_NAME="${PM2_NAME:-sena-byte}"
 
-SUDO=""
+SUDO=()
 if [ "$(id -u)" -ne 0 ]; then
-    if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; else
+    if command -v sudo >/dev/null 2>&1; then SUDO=(sudo); else
         echo "Error: butuh root atau sudo."; exit 1
     fi
 fi
+
+trap 'status=$?; printf "\n\033[1;31m  ✗ Ada perintah gagal (exit %s) di baris %s.\033[0m\n" "$status" "$LINENO" >&2' ERR
 
 step() { printf '\n\033[1;36m[%s]\033[0m \033[1m%s\033[0m\n' "$1" "$2"; }
 ok()   { printf '\033[1;32m  ✓ %s\033[0m\n' "$1"; }
 warn() { printf '\033[1;33m  ! %s\033[0m\n' "$1"; }
 die()  { printf '\033[1;31m  ✗ %s\033[0m\n' "$1" >&2; exit 1; }
 digits() { printf '%s' "$1" | tr -cd '0-9'; }
-have_systemd() {
-    [ -d /run/systemd/system ] && have_systemd
+have_systemd() { [ -d /run/systemd/system ]; }
+
+APT_UPDATED=0
+apt_update() {
+    if [ "$APT_UPDATED" -eq 1 ]; then return 0; fi
+    "${SUDO[@]}" apt-get update -y || warn "apt-get update ada repo bermasalah; lanjut"
+    APT_UPDATED=1
 }
+apt_install() {
+    apt_update
+    DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y \
+        -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold "$@"
+}
+
+node_is_ok() {
+    command -v node >/dev/null 2>&1 || return 1
+    node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=12)?0:1)'
+}
+
+[ -f "$BOT_DIR/index.js" ] || die "index.js tidak ditemukan di $BOT_DIR (jalankan script dari dalam repo bot)."
 
 echo "=========================================================="
 echo "  MEMULAI SETUP OTOMATIS: BARZ LLAMA AGENT (OPENCODE)"
-echo "  Target User: $CURRENT_USER"
-echo "  Bot Path   : $BOT_DIR"
+echo "  Target User : $CURRENT_USER"
+echo "  Bot Path    : $BOT_DIR"
+echo "  Arsitektur  : $ARCH"
 echo "=========================================================="
 
 # ------------------------------------------------------------------------------
-step "1/9" "Paket dasar OS"
+step "1/10" "Paket dasar OS"
 if command -v apt-get >/dev/null 2>&1; then
-    $SUDO apt-get update -y
-    $SUDO apt-get install -y curl wget git build-essential python3 python3-pip python3-venv ffmpeg jq ca-certificates gnupg
-    ok "Paket OS terpasang"
+    apt_install curl wget git build-essential python3 python3-pip python3-venv \
+        ffmpeg jq ca-certificates gnupg unzip
+    ok "Paket OS siap"
 else
-    warn "apt-get tidak tersedia; lewati instalasi paket OS"
+    warn "apt-get tidak tersedia; lewati instalasi paket OS (pastikan dependency sudah ada)"
 fi
 
 # ------------------------------------------------------------------------------
-step "2/9" "Node.js >= 20.12"
-NEED_NODE=0
-if command -v node >/dev/null 2>&1; then
-    NODE_MAJOR=$(node -p "process.versions.node.split('.')[0]")
-    NODE_MINOR=$(node -p "process.versions.node.split('.')[1]")
-    if [ "$NODE_MAJOR" -lt 20 ] || { [ "$NODE_MAJOR" -eq 20 ] && [ "$NODE_MINOR" -lt 12 ]; }; then
-        NEED_NODE=1
-    fi
-else
-    NEED_NODE=1
-fi
-if [ "$NEED_NODE" -eq 1 ]; then
+step "2/10" "Node.js >= 20.12"
+if ! node_is_ok; then
     echo "  Memasang Node.js 22 LTS via NodeSource..."
     curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh
-    $SUDO bash /tmp/nodesource_setup.sh
-    $SUDO apt-get install -y nodejs
+    "${SUDO[@]}" bash /tmp/nodesource_setup.sh
+    apt_install nodejs
 fi
-ok "Node.js $(node -v)"
+node_is_ok || die "Node.js gagal dipasang / versi terlalu lama."
+ok "Node.js $(node -v) • npm $(npm -v)"
 
 # ------------------------------------------------------------------------------
-step "3/9" "Google Chrome headless"
-if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
-    wget -q -O - https://dl.google.com/linux/linux_signing_key.pub \
-        | gpg --dearmor | $SUDO tee /etc/apt/keyrings/google-chrome.gpg >/dev/null
-    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" \
-        | $SUDO tee /etc/apt/sources.list.d/google-chrome.list >/dev/null
-    $SUDO apt-get update -y
-    $SUDO apt-get install -y google-chrome-stable || $SUDO apt-get install -y chromium || true
+step "3/10" "Google Chrome headless"
+CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+if [ -z "$CHROME_BIN" ]; then
+    case "$ARCH" in
+        x86_64|amd64)
+            "${SUDO[@]}" install -d -m 0755 /etc/apt/keyrings
+            wget -q -O - https://dl.google.com/linux/linux_signing_key.pub \
+                | gpg --dearmor | "${SUDO[@]}" tee /etc/apt/keyrings/google-chrome.gpg >/dev/null
+            echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" \
+                | "${SUDO[@]}" tee /etc/apt/sources.list.d/google-chrome.list >/dev/null
+            APT_UPDATED=0
+            apt_install google-chrome-stable || apt_install chromium || true
+            ;;
+        *)
+            apt_install chromium || apt_install chromium-browser || true
+            ;;
+    esac
+    CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
 fi
-CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
-if [ -n "$CHROME_BIN" ] && [ ! -e /opt/google/chrome/chrome ]; then
-    $SUDO mkdir -p /opt/google/chrome
-    $SUDO ln -sf "$CHROME_BIN" /opt/google/chrome/chrome
+if [ -n "$CHROME_BIN" ] && [ ! -x /opt/google/chrome/chrome ]; then
+    "${SUDO[@]}" mkdir -p /opt/google/chrome
+    "${SUDO[@]}" ln -sfn "$CHROME_BIN" /opt/google/chrome/chrome
 fi
-ok "Chrome: ${CHROME_BIN:-tidak ditemukan}"
+ok "Chrome: ${CHROME_BIN:-tidak ditemukan (chrome_devtools MCP tidak akan jalan)}"
 
 # ------------------------------------------------------------------------------
-step "4/9" "Dependensi Node.js (bot + chrome-devtools MCP)"
-cd "$BOT_DIR"
-if [ -f package-lock.json ]; then
-    npm ci --no-audit --no-fund
-else
-    npm install --no-audit --no-fund
-fi
-cd "$BOT_DIR/mcp/chrome-devtools"
-if [ -f package-lock.json ]; then
-    npm ci --no-audit --no-fund
-else
-    npm install --no-audit --no-fund
-fi
-cd "$BOT_DIR"
+step "4/10" "Dependensi Node.js (bot + chrome-devtools MCP)"
+install_npm_deps() {
+    local dir="$1"
+    [ -d "$dir" ] || { warn "Folder tidak ada: $dir"; return 0; }
+    ( cd "$dir"
+      if [ -f package-lock.json ] && npm ci --no-audit --no-fund; then
+          :
+      else
+          npm install --no-audit --no-fund
+      fi
+    )
+}
+install_npm_deps "$BOT_DIR"
+install_npm_deps "$BOT_DIR/mcp/chrome-devtools"
 ok "Dependensi npm terpasang"
 
 # ------------------------------------------------------------------------------
-step "5/9" "Python venv + dependensi MCP"
+step "5/10" "Python venv + dependensi MCP"
 VENV_BOT="$USER_HOME/venv-bot"
-if [ ! -d "$VENV_BOT" ]; then
-    python3 -m venv "$VENV_BOT"
-fi
-"$VENV_BOT/bin/pip" install --quiet --upgrade pip
+[ -d "$VENV_BOT" ] || python3 -m venv "$VENV_BOT"
+"$VENV_BOT/bin/pip" install --quiet --upgrade pip setuptools wheel
 "$VENV_BOT/bin/pip" install --quiet httpx mcp
 ok "venv-bot siap: $VENV_BOT"
 
 if [ "$INSTALL_AUTOCLIP" = "1" ]; then
     VENV_AUTOCLIP="$USER_HOME/venv-autoclip"
     [ -d "$VENV_AUTOCLIP" ] || python3 -m venv "$VENV_AUTOCLIP"
+    "$VENV_AUTOCLIP/bin/pip" install --quiet --upgrade pip
     "$VENV_AUTOCLIP/bin/pip" install --quiet autoclip-mcp || warn "AutoClip MCP gagal dipasang (opsional)"
 fi
 
 # ------------------------------------------------------------------------------
-step "6/9" "OpenCode: binary, service, project config"
+step "6/10" "OpenCode: binary, service, project config"
 OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 if [ -z "$OPENCODE_BIN" ] && [ -x "$USER_HOME/.opencode/bin/opencode" ]; then
     OPENCODE_BIN="$USER_HOME/.opencode/bin/opencode"
@@ -147,58 +177,95 @@ mkdir -p "$OC_WORKDIR/.opencode"
 PYTHON_BIN="$VENV_BOT/bin/python"
 NODE_BIN="$(command -v node)"
 CHROME_PATH="${CHROME_PATH:-/opt/google/chrome/chrome}"
-[ -x "$CHROME_PATH" ] || CHROME_PATH="$(command -v google-chrome || command -v chromium || echo /opt/google/chrome/chrome)"
+[ -x "$CHROME_PATH" ] || CHROME_PATH="${CHROME_BIN:-/opt/google/chrome/chrome}"
 OC_TEMPLATE="$BOT_DIR/setup-tutor/templates/opencode/opencode.jsonc"
+OC_CONFIG="$OC_WORKDIR/.opencode/opencode.jsonc"
 if [ -f "$OC_TEMPLATE" ]; then
+    if [ -f "$OC_CONFIG" ]; then
+        cp -a "$OC_CONFIG" "$OC_CONFIG.bak.$(date +%Y%m%d-%H%M%S)"
+        ok "Backup config lama: $OC_CONFIG.bak.*"
+    fi
     sed -e "s|{{REPO}}|$BOT_DIR|g" \
         -e "s|{{WORKDIR}}|$OC_WORKDIR|g" \
         -e "s|{{PYTHON}}|$PYTHON_BIN|g" \
         -e "s|{{NODE}}|$NODE_BIN|g" \
         -e "s|{{CHROME}}|$CHROME_PATH|g" \
-        "$OC_TEMPLATE" > "$OC_WORKDIR/.opencode/opencode.jsonc"
-    ok "Project config: $OC_WORKDIR/.opencode/opencode.jsonc"
+        "$OC_TEMPLATE" > "$OC_CONFIG"
+    ok "Project config: $OC_CONFIG"
 fi
 ( cd "$OC_WORKDIR" && "$OPENCODE_BIN" mcp list 2>/dev/null | grep -E 'wa_control|chrome_devtools' || warn "MCP belum terbaca; akan dibuat ulang oleh bot saat berjalan" )
 ( cd "$OC_WORKDIR" && "$OPENCODE_BIN" debug agents 2>/dev/null | grep -E 'wa-owner|wa-delegate|wa-user' || true )
 echo "  Jika belum ada provider terautentikasi, jalankan: opencode auth login"
 
 # ------------------------------------------------------------------------------
-step "7/9" "Konfigurasi Owner + service systemd"
+step "7/10" "pm2 (process manager global)"
+if command -v pm2 >/dev/null 2>&1; then
+    ok "pm2 sudah terpasang: $(pm2 -v 2>/dev/null | tail -1)"
+else
+    echo "  Memasang pm2 global via npm..."
+    "${SUDO[@]}" npm install -g pm2 --no-audit --no-fund
+    hash -r
+    command -v pm2 >/dev/null 2>&1 || die "pm2 gagal dipasang."
+    ok "pm2 terpasang: $(pm2 -v 2>/dev/null | tail -1)"
+fi
+
+SERVICE_MODE="pm2"
+if have_systemd && [ "$USE_PM2" != "1" ]; then
+    SERVICE_MODE="systemd"
+fi
+ok "Mode service bot: $SERVICE_MODE"
+
+# ------------------------------------------------------------------------------
+step "8/10" "Konfigurasi Owner + registrasi service"
+SETTINGS_FILE="$BOT_DIR/control/settings.js"
+if [ ! -f "$SETTINGS_FILE" ] && [ -f "$BOT_DIR/setup-tutor/templates/settings.js" ]; then
+    cp "$BOT_DIR/setup-tutor/templates/settings.js" "$SETTINGS_FILE"
+fi
 if [ -z "$OWNER_NUMBER" ] && [ -t 0 ]; then
     read -rp "  Nomor WhatsApp Owner (628xxx): " OWNER_NUMBER
 fi
 OWNER_NUMBER="$(digits "$OWNER_NUMBER")"
-if [ -n "$OWNER_NUMBER" ]; then
+if [ -n "$OWNER_NUMBER" ] && [ -f "$SETTINGS_FILE" ]; then
     node -e "
 const fs=require('fs');
-const p='$BOT_DIR/control/settings.js';
+const p=process.argv[1];
 let s=fs.readFileSync(p,'utf8');
 s=s.replace(/global\.owner = \[[^\]]*\]/, 'global.owner = [\"$OWNER_NUMBER\"]');
 fs.writeFileSync(p,s);
-"
+" "$SETTINGS_FILE"
     ok "Owner diset: $OWNER_NUMBER"
 else
     warn "Nomor Owner tidak diisi; edit manual control/settings.js"
 fi
 
-if have_systemd; then
+if [ "$SERVICE_MODE" = "systemd" ]; then
     sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" \
         -e "s|{{USER_HOME}}|$USER_HOME|g" \
         -e "s|{{BOT_DIR}}|$BOT_DIR|g" \
         -e "s|{{NODE_BIN}}|$NODE_BIN|g" \
-        "$BOT_DIR/setup-tutor/templates/llamalys-bot.service" | $SUDO tee /etc/systemd/system/llamalys-bot.service >/dev/null
-    $SUDO systemctl daemon-reload
-    $SUDO systemctl enable llamalys-bot >/dev/null 2>&1 || true
-    ok "Unit llamalys-bot.service terpasang"
-elif command -v pm2 >/dev/null 2>&1; then
-    (cd "$BOT_DIR" && { pm2 restart sena-byte >/dev/null 2>&1 || pm2 start index.js --name sena-byte >/dev/null 2>&1; } && pm2 save >/dev/null 2>&1 || true)
-    ok "systemd tidak tersedia; bot dikelola via pm2 (sena-byte)"
+        "$BOT_DIR/setup-tutor/templates/llamalys-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/llamalys-bot.service >/dev/null
+    "${SUDO[@]}" systemctl daemon-reload
+    "${SUDO[@]}" systemctl enable llamalys-bot >/dev/null 2>&1 || true
+    ok "Unit llamalys-bot.service terpasang (systemd)"
+    if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
+        pm2 delete "$PM2_NAME" >/dev/null 2>&1 || true
+        warn "Proses pm2 '$PM2_NAME' lama dihapus agar tidak dobel dengan systemd"
+    fi
 else
-    warn "systemctl/pm2 tidak tersedia; jalankan bot manual: node index.js"
+    if have_systemd && [ -f /etc/systemd/system/llamalys-bot.service ]; then
+        "${SUDO[@]}" systemctl disable --now llamalys-bot >/dev/null 2>&1 || true
+        warn "Service systemd llamalys-bot dimatikan agar tidak dobel dengan pm2"
+    fi
+    if have_systemd; then
+        "${SUDO[@]}" env PATH="$PATH" pm2 startup systemd -u "$CURRENT_USER" --hp "$USER_HOME" >/dev/null 2>&1 \
+            && ok "pm2 startup aktif (bot hidup lagi otomatis saat boot)" \
+            || warn "pm2 startup gagal; jalankan manual: sudo pm2 startup"
+    fi
+    ok "Bot akan dikelola pm2 dengan nama '$PM2_NAME'"
 fi
 
 # ------------------------------------------------------------------------------
-step "8/9" "Pairing WhatsApp"
+step "9/10" "Pairing WhatsApp"
 cd "$BOT_DIR"
 if [ "$SKIP_PAIRING" = "1" ]; then
     warn "Pairing dilewati (SKIP_PAIRING=1)"
@@ -222,17 +289,27 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-step "9/9" "Menjalankan bot + verifikasi MCP"
-if [ -f "$BOT_DIR/session/creds.json" ]; then
-    if have_systemd; then
-        $SUDO systemctl restart llamalys-bot
-        ok "llamalys-bot berjalan"
-    elif command -v pm2 >/dev/null 2>&1; then
-        pm2 restart sena-byte >/dev/null 2>&1 || pm2 start "$BOT_DIR/index.js" --name sena-byte >/dev/null 2>&1 || true
-        pm2 save >/dev/null 2>&1 || true
-        ok "Bot berjalan via pm2"
+step "10/10" "Menjalankan bot + verifikasi MCP"
+start_bot() {
+    if [ "$SERVICE_MODE" = "systemd" ]; then
+        "${SUDO[@]}" systemctl restart llamalys-bot
     else
-        warn "Jalankan bot manual: cd $BOT_DIR && node index.js"
+        ( cd "$BOT_DIR"
+          if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
+              pm2 restart "$PM2_NAME" --update-env
+          else
+              pm2 start index.js --name "$PM2_NAME"
+          fi
+          pm2 save >/dev/null 2>&1 || true
+        )
+    fi
+}
+
+if [ -f "$BOT_DIR/session/creds.json" ]; then
+    if start_bot; then
+        ok "Bot dijalankan via $SERVICE_MODE"
+    else
+        warn "Gagal menjalankan bot via $SERVICE_MODE; cek log di bawah"
     fi
 
     CONTROL_TOKEN_FILE="$BOT_DIR/control/control_token"
@@ -251,7 +328,7 @@ if [ -f "$BOT_DIR/session/creds.json" ]; then
         "$VENV_BOT/bin/python" "$BOT_DIR/mcp/smoke_test.py" || warn "Smoke test wa_control gagal (lihat output di atas)"
         python3 "$BOT_DIR/mcp/smoke_test_chrome.py" || warn "Smoke test chrome_devtools gagal (lihat output di atas)"
     else
-        warn "Control API belum siap; cek: pm2 logs sena-byte (atau journalctl -u llamalys-bot)"
+        warn "Control API belum siap; cek log bot"
     fi
 else
     warn "Bot belum dijalankan karena sesi WhatsApp belum ada"
@@ -262,7 +339,13 @@ echo "=========================================================="
 echo "  SETUP SELESAI"
 echo "  1. Owner number : $BOT_DIR/control/settings.js"
 echo "  2. Jalankan bot : cd $BOT_DIR && node index.js"
-echo "  3. Service      : pm2 status  (atau: sudo systemctl status llamalys-bot)"
-echo "  4. Cek AI        : /llama opencode status   (dari WhatsApp Owner)"
+if [ "$SERVICE_MODE" = "systemd" ]; then
+    echo "  3. Service      : sudo systemctl status llamalys-bot"
+    echo "  4. Log bot      : sudo journalctl -u llamalys-bot -f"
+else
+    echo "  3. Service      : pm2 status ($PM2_NAME)"
+    echo "  4. Log bot      : pm2 logs $PM2_NAME"
+fi
+echo "  5. Cek AI       : /llama opencode status   (dari WhatsApp Owner)"
 echo "  Panduan lengkap : $BOT_DIR/setup-tutor/09_SETUP_OPENCODE_ENGINE.md"
 echo "=========================================================="
