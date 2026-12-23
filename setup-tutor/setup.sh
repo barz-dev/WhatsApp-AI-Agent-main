@@ -59,6 +59,21 @@ apt_install() {
         -o Dpkg::Options::=--force-confold "$@"
 }
 
+# Pastikan venv sehat: python valid, pip ada (self-heal kalau rusak).
+ensure_venv() {
+    local venv="$1"
+    if [ ! -x "$venv/bin/python" ] || ! "$venv/bin/python" -c 'import sys' >/dev/null 2>&1; then
+        warn "venv rusak, dibuat ulang: $venv"
+        rm -rf "$venv"
+        python3 -m venv "$venv" || return 1
+    fi
+    if ! "$venv/bin/python" -m pip --version >/dev/null 2>&1; then
+        warn "pip tidak ada di $venv, memperbaiki dengan ensurepip..."
+        "$venv/bin/python" -m ensurepip --upgrade >/dev/null 2>&1 || true
+    fi
+    "$venv/bin/python" -m pip --version >/dev/null 2>&1
+}
+
 node_is_ok() {
     command -v node >/dev/null 2>&1 || return 1
     node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=12)?0:1)'
@@ -140,16 +155,19 @@ ok "Dependensi npm terpasang"
 # ------------------------------------------------------------------------------
 step "5/10" "Python venv + dependensi MCP"
 VENV_BOT="$USER_HOME/venv-bot"
-[ -d "$VENV_BOT" ] || python3 -m venv "$VENV_BOT"
-"$VENV_BOT/bin/pip" install --quiet --upgrade pip setuptools wheel
-"$VENV_BOT/bin/pip" install --quiet httpx mcp
+ensure_venv "$VENV_BOT" || die "venv-bot gagal dibuat. Pastikan python3-venv terpasang."
+"$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip setuptools wheel
+"$VENV_BOT/bin/python" -m pip install --quiet httpx mcp
 ok "venv-bot siap: $VENV_BOT"
 
 if [ "$INSTALL_AUTOCLIP" = "1" ]; then
     VENV_AUTOCLIP="$USER_HOME/venv-autoclip"
-    [ -d "$VENV_AUTOCLIP" ] || python3 -m venv "$VENV_AUTOCLIP"
-    "$VENV_AUTOCLIP/bin/pip" install --quiet --upgrade pip
-    "$VENV_AUTOCLIP/bin/pip" install --quiet autoclip-mcp || warn "AutoClip MCP gagal dipasang (opsional)"
+    if ensure_venv "$VENV_AUTOCLIP"; then
+        "$VENV_AUTOCLIP/bin/python" -m pip install --quiet --upgrade pip
+        "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp || warn "AutoClip MCP gagal dipasang (opsional)"
+    else
+        warn "venv-autoclip gagal disiapkan; AutoClip dilewati"
+    fi
 fi
 
 # ------------------------------------------------------------------------------
@@ -325,8 +343,20 @@ if [ -f "$BOT_DIR/session/creds.json" ]; then
     done
     if [ "$READY" = "1" ]; then
         ok "Control API :5685 online"
-        "$VENV_BOT/bin/python" "$BOT_DIR/mcp/smoke_test.py" || warn "Smoke test wa_control gagal (lihat output di atas)"
-        python3 "$BOT_DIR/mcp/smoke_test_chrome.py" || warn "Smoke test chrome_devtools gagal (lihat output di atas)"
+        SMOKE_CHAT="${SMOKE_CHAT:-}"
+        if [ -z "$SMOKE_CHAT" ] && [ -f "$BOT_DIR/session/creds.json" ]; then
+            SMOKE_CHAT="$(node -e "try{const c=require('$BOT_DIR/session/creds.json');console.log(c.me?.id||'')}catch(e){}" 2>/dev/null || true)"
+        fi
+        if [ -n "$SMOKE_CHAT" ]; then
+            "$VENV_BOT/bin/python" "$BOT_DIR/mcp/smoke_test.py" --chat "$SMOKE_CHAT" || warn "Smoke test wa_control gagal (lihat output di atas)"
+        else
+            warn "Smoke test wa_control dilewati (isi SMOKE_CHAT=<group@g.us> untuk mengaktifkan)"
+        fi
+        if python3 "$BOT_DIR/mcp/smoke_test_chrome.py" >/tmp/sena_chrome_smoke.log 2>&1; then
+            ok "Smoke test chrome_devtools lulus"
+        else
+            warn "Smoke test chrome_devtools gagal (opsional; detail: /tmp/sena_chrome_smoke.log)"
+        fi
     else
         warn "Control API belum siap; cek log bot"
     fi
