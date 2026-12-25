@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# BARZ SENA AGENT - SETUP V3 (Full + Loading Bar + Smart Detect)
-# Sistem sama kayak V1, tampilan + detect-nya yang pinter
-# ==============================================================================
 set -Eeuo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 USER_HOME="$HOME"
@@ -16,70 +11,77 @@ INSTALL_AUTOCLIP="${INSTALL_AUTOCLIP:-1}"
 SKIP_PAIRING="${SKIP_PAIRING:-0}"
 USE_PM2="${USE_PM2:-auto}"
 PM2_NAME="${PM2_NAME:-sena}"
-
-# ================= LOADING BAR =================
-BAR_W=20
-# spinner jalan di background, matiin pas step kelar
-SPIN_PID=""
-spin_start() { local msg="$1"; printf '  %-22s [' "$msg"; ( while true; do for c in '⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏'; do printf '\r  %-22s [%s]' "$msg" "$c"; sleep 0.08; done; done ) & SPIN_PID=$!; }
-spin_stop_ok() { local msg="$1" detail="${2:-}"; kill $SPIN_PID 2>/dev/null || true; wait $SPIN_PID 2>/dev/null || true; printf '\r  %-22s [██████████] Berhasil %s\n' "$msg" "$detail"; }
-spin_stop_fail() { local msg="$1"; kill $SPIN_PID 2>/dev/null || true; wait $SPIN_PID 2>/dev/null || true; printf '\r  %-22s [░░░░░░░░░░] Gagal\n' "$msg"; }
-# buat step yang cepet, ga perlu spinner, langsung print berhasil
-done_ok() { printf '  %-22s [██████████] Berhasil %s\n' "$1" "${2:-}"; }
-done_warn() { printf '  %-22s [████████░░] Lewati %s\n' "$1" "${2:-}"; }
-done_fail() { printf '  %-22s [░░░░░░░░░░] Gagal %s\n' "$1" "${2:-}"; }
-
+COLORS=(31 33 32 36 34 35 95 91 93 92 96 94)
+get_color() { echo "${COLORS[$(( $(date +%s) % ${#COLORS[@]} ))]}"; }
+rainbow() { local txt="$1" out="" i=0; for ((i=0;i<${#txt};i++)); do local ch="${txt:$i:1}"; local col="${COLORS[$(( (i + $(date +%s)) % ${#COLORS[@]} ))]}"; out+="\033[1;${col}m${ch}\033[0m"; done; printf "%b\n" "$out"; }
+show_header() {
+  clear
+  local c1=$(get_color)
+  printf "\033[1;%sm" "$c1"
+  cat <<'BANNER'
+██████╗  █████╗ ██████╗ ███████╗    ██╗   ██╗██████╗ ███████╗
+██╔══██╗██╔══██╗██╔══██╗╚══███╔╝    ██║   ██║██╔══██╗██╔════╝
+██████╔╝███████║██████╔╝  ███╔╝     ██║   ██║██████╔╝███████╗
+██╔══██╗██╔══██║██╔══██╗ ███╔╝      ╚██╗ ██╔╝██╔═══╝ ╚════██║
+██████╔╝██║  ██║██║  ██║███████╗     ╚████╔╝ ██║     ███████║
+╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚═══╝  ╚═╝     ╚══════╝
+BANNER
+  printf "\033[0m"
+  rainbow "  BARZ SENA AGENT - SETUP V4"
+  rainbow "  Bot : $BOT_DIR"
+}
 SUDO=()
 if [ "$(id -u)" -ne 0 ]; then
   if command -v sudo >/dev/null 2>&1; then SUDO=(sudo); else echo "Error: butuh root / sudo"; exit 1; fi
 fi
+ensure_cmd() {
+  local cmd="$1" pkg="${2:-$1}"
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    if command -v apt-get >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y "$pkg" >/tmp/sena_auto.log 2>&1 || true; fi
+  fi
+}
+SPIN_PID=""
+spin_start() { local msg="$1"; printf '  %-22s [' "$msg"; ( while true; do for c in '⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏'; do col="${COLORS[$(( $(date +%s) % ${#COLORS[@]} ))]}"; printf "\r\033[1;%sm  %-22s [%s]\033[0m" "$col" "$msg" "$c"; sleep 0.08; done; done ) & SPIN_PID=$!; }
+spin_stop_ok() { local msg="$1" detail="${2:-}"; kill $SPIN_PID 2>/dev/null || true; wait $SPIN_PID 2>/dev/null || true; local col=$(get_color); printf "\r\033[1;%sm  %-22s [██████████] Berhasil %s\033[0m\n" "$col" "$msg" "$detail"; }
+spin_stop_fail() { local msg="$1"; kill $SPIN_PID 2>/dev/null || true; wait $SPIN_PID 2>/dev/null || true; printf '\r\033[1;31m  %-22s [░░░░░░░░░░] Gagal\033[0m\n' "$msg"; }
+done_ok() { local col=$(get_color); printf "\033[1;%sm  %-22s [██████████] Berhasil %s\033[0m\n" "$col" "$1" "${2:-}"; }
+done_warn() { printf "\033[1;33m  %-22s [████████░░] Lewati %s\033[0m\n" "$1" "${2:-}"; }
 trap 'status=$?; [ -n "$SPIN_PID" ] && kill $SPIN_PID 2>/dev/null; printf "\n  ✗ Gagal di baris %s (exit %s)\n" "$LINENO" "$status" >&2' ERR
 digits() { printf '%s' "$1" | tr -cd '0-9'; }
 count_cpus() { local list="$1" total=0; IFS=',' read -ra parts <<< "$list"; for p in "${parts[@]}"; do if [[ "$p" == *"-"* ]]; then a="${p%-*}"; b="${p#*-}"; total=$((total + b - a + 1)); else total=$((total+1)); fi; done; echo "$total"; }
-
-echo "=========================================================="
-echo "  BARZ SENA AGENT - SETUP OTOMATIS"
-echo "  Bot : $BOT_DIR"
-echo "=========================================================="
-
-# ================= 0. DETEKSI PINTER (di belakang, ga ditampilin ribet) =================
+show_header
 IS_CONTAINER=0
 [ -f /.dockerenv ] || [ -f /run/.containerenv ] && IS_CONTAINER=1
 grep -qa "docker\|lxc\|kubepods\|pterodactyl" /proc/1/cgroup 2>/dev/null && IS_CONTAINER=1
 HAS_SYSTEMD=0; [ -d /run/systemd/system ] && [ "$(ps -p 1 -o comm= 2>/dev/null)" = "systemd" ] && HAS_SYSTEMD=1
-
+ensure_cmd taskset util-linux
+ensure_cmd curl curl
+ensure_cmd wget wget
+ensure_cmd git git
+ensure_cmd jq jq
 AFFINITY_LIST=""
 command -v taskset >/dev/null 2>&1 && AFFINITY_LIST="$(taskset -pc $$ 2>/dev/null | sed 's/.*: //')"
 [ -z "$AFFINITY_LIST" ] && [ -f /sys/fs/cgroup/cpuset.cpus ] && AFFINITY_LIST="$(cat /sys/fs/cgroup/cpuset.cpus)"
 [ -z "$AFFINITY_LIST" ] && AFFINITY_LIST="0-$(( $(nproc) - 1 ))"
 AFFINITY_CPUS="$(count_cpus "$AFFINITY_LIST")"
-# 1 cpu -> 1 thread. 2 cpu -> 2. 24 cpu -> 16 (cap biar ga boros)
 SAFE_THREADS="$AFFINITY_CPUS"; [ "$SAFE_THREADS" -gt 16 ] && SAFE_THREADS=16
-
 PIDS_MAX="max"; PIDS_CUR="?"; PIDS_TIGHT=0
 [ -f /sys/fs/cgroup/pids.max ] && PIDS_MAX="$(cat /sys/fs/cgroup/pids.max)"
 [ -f /sys/fs/cgroup/pids.current ] && PIDS_CUR="$(cat /sys/fs/cgroup/pids.current)"
 if [ "$PIDS_MAX" != "max" ] && [ "$PIDS_MAX" != "unlimited" ]; then REMAIN=$((PIDS_MAX - PIDS_CUR)); [ "$REMAIN" -lt $((SAFE_THREADS * 4)) ] && PIDS_TIGHT=1; fi
-
 MEM_GB=$(( $(grep MemTotal /proc/meminfo | awk '{print $2}') / 1024 / 1024 ))
 [ -f /sys/fs/cgroup/memory.max ] && ML="$(cat /sys/fs/cgroup/memory.max)" && [ "$ML" != "max" ] && MEM_GB=$((ML / 1024 / 1024 / 1024))
-
-# ================= 1. CEK SISTEM =================
 spin_start "1. Cek Sistem"
 sleep 0.4
 [ -f "$BOT_DIR/index.js" ] || { spin_stop_fail "1. Cek Sistem"; echo "  ✗ index.js ga ketemu di $BOT_DIR"; exit 1; }
 spin_stop_ok "1. Cek Sistem" "(${AFFINITY_CPUS} CPU, ${MEM_GB}G RAM, PIDS $PIDS_CUR/$PIDS_MAX)"
 [ "$PIDS_TIGHT" = "1" ] && printf '     ! PIDS mepet, mode hemat thread: %s thread\n' "$SAFE_THREADS"
-
-# ================= 2. PAKET DASAR =================
 spin_start "2. Paket Dasar"
 if command -v apt-get >/dev/null 2>&1; then
   "${SUDO[@]}" apt-get update -y >/tmp/sena_apt.log 2>&1 || true
   DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold curl wget git build-essential python3 python3-pip python3-venv ffmpeg jq ca-certificates gnupg unzip util-linux >/tmp/sena_apt.log 2>&1 || true
   spin_stop_ok "2. Paket Dasar"
 else spin_stop_ok "2. Paket Dasar" "(apt tidak ada, lewati)"; fi
-
-# ================= 3. NODE.JS =================
 node_is_ok() { command -v node >/dev/null 2>&1 || return 1; node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=12)?0:1)'; }
 if node_is_ok; then done_ok "3. Node.js" "($(node -v))"
 else
@@ -89,8 +91,6 @@ else
   DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y nodejs >>/tmp/sena_node.log 2>&1 || true
   node_is_ok && spin_stop_ok "3. Node.js" "($(node -v))" || { spin_stop_fail "3. Node.js"; cat /tmp/sena_node.log | tail -20; exit 1; }
 fi
-
-# ================= 4. CHROME =================
 CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
 if [ -n "$CHROME_BIN" ]; then done_ok "4. Chrome" "($CHROME_BIN)"
 else
@@ -110,15 +110,12 @@ else
   fi
 fi
 [ -n "$CHROME_BIN" ] && [ ! -x /opt/google/chrome/chrome ] && { "${SUDO[@]}" mkdir -p /opt/google/chrome; "${SUDO[@]}" ln -sfn "$CHROME_BIN" /opt/google/chrome/chrome; }
-
-# ================= 5. DEPENDENSI NPM =================
 spin_start "5. Dependensi NPM"
 ( cd "$BOT_DIR"; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund >/tmp/sena_npm.log 2>&1 || npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1; else npm install --no-audit --no-fund >/tmp/sena_npm.log 2>&1; fi )
 [ -d "$BOT_DIR/mcp/chrome-devtools" ] && ( cd "$BOT_DIR/mcp/chrome-devtools"; npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1 || true )
 spin_stop_ok "5. Dependensi NPM"
-
-# ================= 6. PYTHON + VENV =================
 spin_start "6. Python + Venv"
+ensure_cmd python3 python3
 VENV_BOT="$USER_HOME/venv-bot"
 if [ ! -x "$VENV_BOT/bin/python" ]; then rm -rf "$VENV_BOT"; python3 -m venv "$VENV_BOT" >>/tmp/sena_py.log 2>&1 || true; fi
 "$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip setuptools wheel >>/tmp/sena_py.log 2>&1 || true
@@ -130,8 +127,6 @@ if [ "$INSTALL_AUTOCLIP" = "1" ]; then
   "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp >>/tmp/sena_py.log 2>&1 || true
 fi
 spin_stop_ok "6. Python + Venv"
-
-# ================= 7. OPENCODE =================
 spin_start "7. OpenCode"
 OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 [ -z "$OPENCODE_BIN" ] && [ -x "$USER_HOME/.opencode/bin/opencode" ] && OPENCODE_BIN="$USER_HOME/.opencode/bin/opencode"
@@ -148,15 +143,11 @@ if [ -f "$OC_TEMPLATE" ]; then
   sed -e "s|{{REPO}}|$BOT_DIR|g" -e "s|{{WORKDIR}}|$OC_WORKDIR|g" -e "s|{{PYTHON}}|$PYTHON_BIN|g" -e "s|{{NODE}}|$NODE_BIN|g" -e "s|{{CHROME}}|$CHROME_PATH|g" "$OC_TEMPLATE" > "$OC_CONFIG"
 fi
 spin_stop_ok "7. OpenCode" "($("$OPENCODE_BIN" --version 2>/dev/null | head -1))"
-
-# ================= 8. PM2 + OWNER =================
 spin_start "8. PM2 + Owner"
 if ! command -v pm2 >/dev/null 2>&1; then "${SUDO[@]}" npm install -g pm2 --no-audit --no-fund >/tmp/sena_pm2.log 2>&1; hash -r; fi
 command -v pm2 >/dev/null 2>&1 || { spin_stop_fail "8. PM2 + Owner"; exit 1; }
 SERVICE_MODE="pm2"; [ "$HAS_SYSTEMD" = "1" ] && [ "$USE_PM2" != "1" ] && [ "$IS_CONTAINER" = "0" ] && SERVICE_MODE="systemd"
 spin_stop_ok "8. PM2 + Owner" "(mode: $SERVICE_MODE)"
-
-# Input Owner - ini tetep kayak dulu, ga diubah
 SETTINGS_FILE="$BOT_DIR/control/settings.js"
 [ ! -f "$SETTINGS_FILE" ] && [ -f "$BOT_DIR/setup-tutor/templates/settings.js" ] && cp "$BOT_DIR/setup-tutor/templates/settings.js" "$SETTINGS_FILE"
 if [ -z "$OWNER_NUMBER" ] && [ -t 0 ]; then printf '  Nomor Owner (628xxx): '; read -r OWNER_NUMBER; fi
@@ -165,15 +156,12 @@ if [ -n "$OWNER_NUMBER" ] && [ -f "$SETTINGS_FILE" ]; then
   node -e "const fs=require('fs');const p=process.argv[1];let s=fs.readFileSync(p,'utf8');s=s.replace(/global\.owner = \[[^\]]*\]/,'global.owner = [\"$OWNER_NUMBER\"]');fs.writeFileSync(p,s);" "$SETTINGS_FILE"
   done_ok "  Owner" "($OWNER_NUMBER)"
 else done_warn "  Owner" "(belum diisi, edit control/settings.js)"; fi
-
-# Env hemat thread, auto dari detect
 cat > "$BOT_DIR/.env.sena" <<EOF
 UV_THREADPOOL_SIZE=$SAFE_THREADS
 NODE_OPTIONS=--max-old-space-size=$((MEM_GB > 4 ? 2048 : 1024))
 LLAMA_ARG_THREADS=$SAFE_THREADS
 LLAMA_ARG_THREADS_BATCH=$SAFE_THREADS
 EOF
-
 if [ "$SERVICE_MODE" = "systemd" ]; then
   sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" -e "s|{{USER_HOME}}|$USER_HOME|g" -e "s|{{BOT_DIR}}|$BOT_DIR|g" -e "s|{{NODE_BIN}}|$NODE_BIN|g" "$BOT_DIR/setup-tutor/templates/sena-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/sena-bot.service >/dev/null
   "${SUDO[@]}" systemctl daemon-reload; "${SUDO[@]}" systemctl enable sena-bot >/dev/null 2>&1 || true
@@ -182,8 +170,6 @@ else
   [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/sena-bot.service ] && "${SUDO[@]}" systemctl disable --now sena-bot >/dev/null 2>&1 || true
   [ "$HAS_SYSTEMD" = "1" ] && "${SUDO[@]}" env PATH="$PATH" pm2 startup systemd -u "$CURRENT_USER" --hp "$USER_HOME" >/dev/null 2>&1 || true
 fi
-
-# ================= 9. PAIRING =================
 if [ "$SKIP_PAIRING" = "1" ]; then done_warn "9. Pairing" "(SKIP_PAIRING=1)"
 elif [ -f "$BOT_DIR/session/creds.json" ]; then done_ok "9. Pairing" "(sesi sudah ada)"
 else
@@ -194,8 +180,6 @@ else
     if PAIR_ONLY=1 PAIRING_NUMBER="$BOT_NUMBER" node index.js; then done_ok "9. Pairing"; else done_warn "9. Pairing" "(gagal, ulangi: node index.js)"; fi
   else done_warn "9. Pairing" "(butuh terminal, jalankan: node index.js)"; fi
 fi
-
-# ================= 10. JALANIN BOT =================
 spin_start "10. Jalankan Bot"
 start_bot() {
   if [ "$SERVICE_MODE" = "systemd" ]; then "${SUDO[@]}" systemctl restart sena-bot
@@ -211,22 +195,20 @@ start_bot() {
 }
 if [ -f "$BOT_DIR/session/creds.json" ]; then
   start_bot && spin_stop_ok "10. Jalankan Bot" "(via $SERVICE_MODE, $AFFINITY_CPUS CPU)"
-  # Cek Control API
   CONTROL_TOKEN_FILE="$BOT_DIR/control/control_token"; READY=0
   for _ in $(seq 1 30); do
     [ -f "$CONTROL_TOKEN_FILE" ] && CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "x-control-token: $(cat "$CONTROL_TOKEN_FILE")" http://127.0.0.1:5685/health || true) && [ "$CODE" = "200" ] && { READY=1; break; }; sleep 2
   done
   [ "$READY" = "1" ] && done_ok "  Control API" "(:5685 online)" || done_warn "  Control API" "(belum siap, cek pm2 logs)"
 else spin_stop_ok "10. Jalankan Bot" "(sesi belum ada, pairing dulu)"; fi
-
 echo
-echo "=========================================================="
-echo "  SETUP SELESAI"
-echo "  CPU: [$AFFINITY_LIST] = $AFFINITY_CPUS CPU -> thread $SAFE_THREADS"
-echo "  PIDS: $PIDS_CUR / $PIDS_MAX | RAM: ${MEM_GB}G"
-echo "  1. Owner : $BOT_DIR/control/settings.js"
-echo "  2. Jalankan : cd $BOT_DIR && node index.js"
-if [ "$SERVICE_MODE" = "systemd" ]; then echo "  3. Service : sudo systemctl status sena-bot"; echo "  4. Log : sudo journalctl -u sena-bot -f"; else echo "  3. Service : pm2 status ($PM2_NAME)"; echo "  4. Log : pm2 logs $PM2_NAME"; fi
-echo "  5. Cek AI : .sena opencode status (dari WA Owner)"
-echo "  Log detail kalo gagal: /tmp/sena_*.log"
-echo "=========================================================="
+rainbow "=========================================================="
+rainbow "  SETUP SELESAI"
+rainbow "  CPU: [$AFFINITY_LIST] = $AFFINITY_CPUS CPU -> thread $SAFE_THREADS"
+rainbow "  PIDS: $PIDS_CUR / $PIDS_MAX | RAM: ${MEM_GB}G"
+rainbow "  1. Owner : $BOT_DIR/control/settings.js"
+rainbow "  2. Jalankan : cd $BOT_DIR && node index.js"
+if [ "$SERVICE_MODE" = "systemd" ]; then rainbow "  3. Service : sudo systemctl status sena-bot"; rainbow "  4. Log : sudo journalctl -u sena-bot -f"; else rainbow "  3. Service : pm2 status ($PM2_NAME)"; rainbow "  4. Log : pm2 logs $PM2_NAME"; fi
+rainbow "  5. Cek AI : .sena opencode status (dari WA Owner)"
+rainbow "  Log detail kalo gagal: /tmp/sena_*.log"
+rainbow "=========================================================="
