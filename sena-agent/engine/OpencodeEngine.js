@@ -159,6 +159,70 @@ class OpencodeEngine {
         return { binding, sessionID: binding.sessionID, agent, switched: false };
     }
 
+    _rotationSettings(settings) {
+        return {
+            enabled: settings?.modelAutoRotate !== false,
+            cooldownMs: Math.max(0, Number(settings?.modelRotationCooldownMinutes ?? 10)) * 60000,
+            maxPerTurn: Math.max(1, Number(settings?.modelRotationMaxPerTurn ?? 3)),
+            fallbackModels: Array.isArray(settings?.opencodeFallbackModels) ? settings.opencodeFallbackModels : []
+        };
+    }
+
+    async _pickRotationModel(run, settings) {
+        const rot = this._rotationSettings(settings);
+        if (!rot.enabled) return null;
+        let models = [];
+        try { models = await this.client.listModels(WORKDIR); } catch (_) {}
+        return OpencodeModels.nextRotationModel(models, run?.modelRef, {
+            exclude: Array.from(run?.triedModels || []),
+            fallbackModels: rot.fallbackModels
+        });
+    }
+
+    // Model limit di tengah turn: tandai cooldown, ganti model di sesi yang
+    // sama (setModel, konteks sesi utuh), lalu kirim ulang pesan user turn ini.
+    // Return true kalau pesan berhasil dikirim ulang ke model baru.
+    async _tryRotateModel(run, settings) {
+        if (!run || run.done || run.rotating) return false;
+        const rot = this._rotationSettings(settings);
+        if (!rot.enabled) return false;
+        run.rotating = true;
+        try {
+            while (!run.done && run.rotations < rot.maxPerTurn) {
+                const oldRef = run.modelRef;
+                OpencodeModels.markLimited(oldRef, rot.cooldownMs);
+                const next = await this._pickRotationModel(run, settings);
+                if (!next) return false;
+                try {
+                    await this.client.setModel(run.sessionID, next);
+                    const text = run.hadProgress
+                        ? `[Model sebelumnya limit di tengah tugas. Lanjutkan dari titik terakhir dan selesaikan, jangan ulangi langkah yang sudah selesai.\n\nTugas asli:\n${run.promptText}]`
+                        : run.promptText;
+                    await this.client.prompt(run.sessionID, text, run.files?.length ? { files: run.files } : {});
+                } catch (err) {
+                    run.triedModels.add(OpencodeModels.cooldownKey(next));
+                    run.modelRef = next;
+                    run.rotations += 1;
+                    if (OpencodeModels.isLimitError(err)) continue; // model baru ikut limit -> rotate lagi
+                    console.warn('[OPENCODE ROTATE] Gagal lanjut ke model baru:', err?.message || err);
+                    return false;
+                }
+                run.modelRef = next;
+                run.triedModels.add(OpencodeModels.cooldownKey(next));
+                run.rotations += 1;
+                run.accumulated = '';
+                run.messageID = null;
+                try { this.sessions.update(run.baseKey, { model: next }); } catch (_) {}
+                console.log(`[OPENCODE ROTATE] ${OpencodeModels.format(oldRef)} limit -> ${OpencodeModels.format(next)} (chat ${run.chat}, rotate ${run.rotations}/${rot.maxPerTurn})`);
+                try { run.writer?.onToolDone('Auto-rotate model', `${OpencodeModels.format(oldRef)} limit, lanjut ke ${OpencodeModels.format(next)}`); } catch (_) {}
+                return true;
+            }
+            return false;
+        } finally {
+            run.rotating = false;
+        }
+    }
+
     async reloadLocationSafe() {
         if (this.activeRuns.size > 0) {
             global.__opencodePendingReload = true;
@@ -253,6 +317,20 @@ class OpencodeEngine {
             throw new Error('Tidak ada model OpenCode yang tersedia dari server.');
         }
 
+        // Model default masih cooldown (baru saja limit): langsung pakai model rotate untuk turn ini.
+        if (settings.modelAutoRotate !== false && OpencodeModels.isCoolingDown(modelRef)) {
+            try {
+                const models = await this.client.listModels(WORKDIR);
+                const replacement = OpencodeModels.nextRotationModel(models, modelRef, {
+                    fallbackModels: Array.isArray(settings.opencodeFallbackModels) ? settings.opencodeFallbackModels : []
+                });
+                if (replacement && !OpencodeModels.same(replacement, modelRef)) {
+                    console.log(`[OPENCODE ROTATE] ${OpencodeModels.format(modelRef)} masih cooldown, turn ini pakai ${OpencodeModels.format(replacement)}.`);
+                    modelRef = replacement;
+                }
+            } catch (_) {}
+        }
+
         const chatJid = m.chat || context.from;
         const isGroup = String(chatJid).endsWith('@g.us');
         const baseKey = SessionManager.getBaseSessionKey(context);
@@ -288,7 +366,14 @@ class OpencodeEngine {
             aborted: false,
             timer: null,
             resolve: null,
-            role: userRole
+            role: userRole,
+            modelRef,
+            promptText: '',
+            files: [],
+            triedModels: new Set([OpencodeModels.cooldownKey(modelRef)].filter(Boolean)),
+            rotations: 0,
+            rotating: false,
+            hadProgress: false
         };
 
         return new Promise((resolve) => {
@@ -321,6 +406,7 @@ class OpencodeEngine {
                     return;
                 }
                 if (type === 'session.text.delta') {
+                    run.hadProgress = true;
                     if (data.assistantMessageID && data.assistantMessageID !== run.messageID) {
                         run.messageID = data.assistantMessageID;
                         run.accumulated = '';
@@ -336,6 +422,7 @@ class OpencodeEngine {
                     return;
                 }
                 if (type === 'session.tool.called') {
+                    run.hadProgress = true;
                     writer.onToolStart(this._toolName(data, run), data.input || {});
                     return;
                 }
@@ -363,6 +450,7 @@ class OpencodeEngine {
                     return;
                 }
                 if (type === 'session.execution.failed') {
+                    if (OpencodeModels.isLimitError(data) && (run.rotating || await this._tryRotateModel(run, settings))) return;
                     this._finalize(run, '', data?.error?.message || 'OpenCode execution gagal.');
                     return;
                 }
@@ -377,7 +465,9 @@ class OpencodeEngine {
                     return;
                 }
                 if (type === 'session.step.failed') {
-                    if (!run.done) this._finalize(run, '', data?.error?.message || 'OpenCode step gagal.');
+                    if (!run.done && !(OpencodeModels.isLimitError(data) && (run.rotating || await this._tryRotateModel(run, settings)))) {
+                        this._finalize(run, '', data?.error?.message || 'OpenCode step gagal.');
+                    }
                 }
             };
 
@@ -385,12 +475,17 @@ class OpencodeEngine {
 
             const files = this._mediaFiles(enriched.mediaItems);
             const promptText = String(enriched.fullPrompt || '').slice(0, MAX_PROMPT_CHARS);
+            run.promptText = promptText;
+            run.files = files;
+            run.modelRef = modelRef;
 
             const send = async (attempt = 0) => {
                 try {
                     await this.client.prompt(sessionID, promptText, files.length ? { files } : {});
                 } catch (err) {
                     if (run.done) return;
+                    if (run.rotating) return; // rotasi dari event sedang berjalan
+                    if (OpencodeModels.isLimitError(err) && await this._tryRotateModel(run, settings)) return;
                     if (err.status === 409 && attempt === 0) {
                         try { await this.client.interrupt(sessionID); } catch (_) {}
                         await new Promise(r => setTimeout(r, 800));
@@ -403,7 +498,7 @@ class OpencodeEngine {
                                 directory: WORKDIR,
                                 title,
                                 agent: OpencodeAgents.agentForRole(userRole),
-                                model: modelRef,
+                                model: run.modelRef || modelRef,
                                 metadata: { source: SOURCE_TAG, chat: chatJid, baseKey }
                             });
                             const newId = recreated?.id || recreated?.sessionID;
@@ -489,6 +584,8 @@ class OpencodeEngine {
             serverUrl: (() => { try { return this.client.url(); } catch (_) { return null; } })(),
             version: info?.version || null,
             model: OpencodeModels.normalize(settings.opencodeModel),
+            modelAutoRotate: settings.modelAutoRotate !== false,
+            modelCooldowns: OpencodeModels.cooldownSnapshot(),
             defaultModel: defaultModel ? OpencodeModels.toRef(defaultModel) : null,
             activeTurns: this.activeRuns.size,
             bindings: this.sessions.count(),

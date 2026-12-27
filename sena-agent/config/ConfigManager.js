@@ -7,6 +7,11 @@ const DEFAULTS = {
     enabled: true,
     responseMode: 'all',
     opencodeModel: null,
+    // Auto-rotate: kalau model limit di tengah turn, ganti ke model lain di sesi yang sama dan kirim ulang pesan user.
+    modelAutoRotate: true,
+    opencodeFallbackModels: [],
+    modelRotationCooldownMinutes: 10,
+    modelRotationMaxPerTurn: 3,
     opencodeTimeoutMs: 0,
     editDebounceMs: 1200,
     maxHistoryTurns: 10,

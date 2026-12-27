@@ -3,12 +3,17 @@
   "responseMode": "own",
   "opencodeModel": {
     "providerID": "opencode",
-    "id": "subq-savant-1.4-free"
+    "id": "muse-ember-1.1-free",
+    "variant": "max"
   },
+  "modelAutoRotate": true,
+  "opencodeFallbackModels": [],
+  "modelRotationCooldownMinutes": 10,
+  "modelRotationMaxPerTurn": 3,
   "opencodeTimeoutMs": 0,
   "editDebounceMs": 1200,
   "maxHistoryTurns": 10,
   "typingIndicator": true,
-  "alwaysRespondOwner": false,
-  "ignoredChats": []
+  "ignoredChats": [],
+  "alwaysRespondOwner": false
 }

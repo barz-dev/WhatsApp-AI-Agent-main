@@ -143,6 +143,25 @@ if [ -f "$OC_TEMPLATE" ]; then
   sed -e "s|{{REPO}}|$BOT_DIR|g" -e "s|{{WORKDIR}}|$OC_WORKDIR|g" -e "s|{{PYTHON}}|$PYTHON_BIN|g" -e "s|{{NODE}}|$NODE_BIN|g" -e "s|{{CHROME}}|$CHROME_PATH|g" "$OC_TEMPLATE" > "$OC_CONFIG"
 fi
 spin_stop_ok "7. OpenCode" "($("$OPENCODE_BIN" --version 2>/dev/null | head -1))"
+# 7b. OpenCode Auth Login (interaktif): link/kode verifikasi muncul di terminal,
+# user verifikasi dulu, proses selesai baru setup lanjut ke step berikutnya.
+OC_AUTH_TARGET="${OPENCODE_AUTH_TARGET:-opencode}"
+if [ "${SKIP_OPENCODE_AUTH:-0}" = "1" ]; then
+  done_warn "7b. OpenCode Auth" "(SKIP_OPENCODE_AUTH=1)"
+elif "$OPENCODE_BIN" auth list 2>/dev/null | grep -qi "^${OC_AUTH_TARGET}[[:space:]]"; then
+  done_ok "7b. OpenCode Auth" "(sudah login: $OC_AUTH_TARGET)"
+elif [ -t 0 ]; then
+  echo "  Login OpenCode ($OC_AUTH_TARGET): ikuti link verifikasi yang muncul di bawah ini..."
+  echo "  (setup berhenti di sini sampai verifikasi selesai, tidak bisa di-skip di tengah)"
+  if "$OPENCODE_BIN" auth login "$OC_AUTH_TARGET"; then
+    done_ok "7b. OpenCode Auth" "($OC_AUTH_TARGET terhubung)"
+    "$OPENCODE_BIN" service restart >/dev/null 2>&1 || "$OPENCODE_BIN" service start >/dev/null 2>&1 || true
+  else
+    done_warn "7b. OpenCode Auth" "(gagal/dibatalkan, ulangi nanti: $OPENCODE_BIN auth login $OC_AUTH_TARGET)"
+  fi
+else
+  done_warn "7b. OpenCode Auth" "(butuh terminal interaktif, jalankan: $OPENCODE_BIN auth login $OC_AUTH_TARGET)"
+fi
 spin_start "8. PM2 + Owner"
 if ! command -v pm2 >/dev/null 2>&1; then "${SUDO[@]}" npm install -g pm2 --no-audit --no-fund >/tmp/sena_pm2.log 2>&1; hash -r; fi
 command -v pm2 >/dev/null 2>&1 || { spin_stop_fail "8. PM2 + Owner"; exit 1; }

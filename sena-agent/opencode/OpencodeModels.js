@@ -2,6 +2,11 @@
 //  OpenCode Engine - Model Helpers
 //  Model.Ref = { providerID, id, variant? }
 // ===================================================
+// Cooldown model yang kena limit. Global supaya bertahan saat plugin reload
+// di proses yang sama; key = "providerID/id" (variant diabaikan).
+if (!global.__opencodeModelCooldowns) global.__opencodeModelCooldowns = new Map();
+const MODEL_COOLDOWNS = global.__opencodeModelCooldowns;
+
 class OpencodeModels {
     static normalize(ref) {
         if (!ref) return null;
@@ -137,6 +142,94 @@ class OpencodeModels {
         if (!settings || typeof settings !== 'object') return '';
         const effort = settings.reasoningEffort;
         return effort ? `reasoningEffort: ${effort}` : '';
+    }
+
+    // Deteksi error limit/quota dari Error object, body API, event data, atau string.
+    static isLimitError(err) {
+        if (!err) return false;
+        const status = Number(
+            err.status ?? err.statusCode ?? err.response?.status ??
+            err.error?.statusCode ?? err.error?.status ?? 0
+        );
+        if (status === 429 || status === 402) return true;
+        let text = '';
+        if (typeof err === 'string') {
+            text = err;
+        } else {
+            text = `${err.name || ''} ${err.message || ''}`;
+            try { text += ' ' + JSON.stringify(err.body ?? err.error ?? err.data ?? err); } catch (_) {}
+        }
+        return /rate[-\s_]?limit|too many requests|quota|limit exceeded|usage limit|limit reached|insufficient (balance|credits?|quota|funds)|payment required|billing|out of credits?|credits? exhausted|overloaded|at capacity|service unavailable|\b429\b/i.test(text);
+    }
+
+    static cooldownKey(ref) {
+        const r = this.normalize(ref);
+        return r ? `${r.providerID}/${r.id}` : '';
+    }
+
+    static markLimited(ref, cooldownMs = 10 * 60 * 1000) {
+        const key = this.cooldownKey(ref);
+        if (!key) return;
+        MODEL_COOLDOWNS.set(key, Date.now() + Math.max(0, Number(cooldownMs) || 0));
+    }
+
+    static isCoolingDown(ref) {
+        const key = this.cooldownKey(ref);
+        if (!key) return false;
+        const until = MODEL_COOLDOWNS.get(key) || 0;
+        if (until && until > Date.now()) return true;
+        if (until) MODEL_COOLDOWNS.delete(key);
+        return false;
+    }
+
+    static cooldownSnapshot() {
+        const now = Date.now();
+        const out = [];
+        for (const [key, until] of MODEL_COOLDOWNS.entries()) {
+            if (until > now) out.push({ model: key, retryAfterSec: Math.ceil((until - now) / 1000) });
+            else MODEL_COOLDOWNS.delete(key);
+        }
+        return out;
+    }
+
+    // Kandidat rotate SIAPA -> berikutnya. Urutan: fallback eksplisit dari
+    // settings, lalu model gratis dari katalog, lalu sisanya. Model yang
+    // sedang dipakai, yang sudah dicoba turn ini (options.exclude), dan yang
+    // masih cooldown dilewati; kalau semua cooldown, cooldown diabaikan.
+    static rotationCandidates(models, currentRef, options = {}) {
+        const list = Array.isArray(models) ? models : [];
+        const exclude = new Set((options.exclude || []).map((r) => this.cooldownKey(r)).filter(Boolean));
+        const currentKey = this.cooldownKey(currentRef);
+        if (currentKey) exclude.add(currentKey);
+
+        const collect = (ignoreCooldown) => {
+            const seen = new Set();
+            const refs = [];
+            const push = (ref) => {
+                const key = this.cooldownKey(ref);
+                if (!key || seen.has(key) || exclude.has(key)) return;
+                if (!ignoreCooldown && this.isCoolingDown(ref)) return;
+                seen.add(key);
+                refs.push(this.toRef(ref));
+            };
+            const explicit = Array.isArray(options.fallbackModels) ? options.fallbackModels : [];
+            for (const item of explicit) {
+                const ref = this.normalize(item);
+                if (!ref) continue;
+                if (list.length && !this.findModel(list, ref)) continue;
+                push(ref);
+            }
+            const ordered = [...list.filter((m) => this.isFree(m)), ...list.filter((m) => !this.isFree(m))];
+            for (const model of ordered) push(this.toRef(model));
+            return refs;
+        };
+
+        const candidates = collect(false);
+        return candidates.length ? candidates : collect(true);
+    }
+
+    static nextRotationModel(models, currentRef, options = {}) {
+        return this.rotationCandidates(models, currentRef, options)[0] || null;
     }
 
     static pickDefault(defModel, models) {
