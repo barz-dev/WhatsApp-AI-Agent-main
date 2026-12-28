@@ -64,6 +64,22 @@ let reconnectAttempts = 0;
 let connectionOpen = false;
 let lastConnectionStateAt = Date.now();
 let watchdogTimer = null;
+let pairingPending = false;
+let pairingPendingSince = 0;
+let loggedOutRetryTried = false;
+const BOT_NUMBER_FILE = path.join(__dirname, 'control', 'bot_number.json');
+function loadSavedBotNumber() {
+    try { return String(JSON.parse(fs.readFileSync(BOT_NUMBER_FILE, 'utf8')).number || '').replace(/\D/g, ''); }
+    catch (_) { return ''; }
+}
+function saveBotNumber(raw) {
+    const n = String(raw || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+    if (n.length < 9) return;
+    try {
+        fs.mkdirSync(path.dirname(BOT_NUMBER_FILE), { recursive: true });
+        fs.writeFileSync(BOT_NUMBER_FILE, JSON.stringify({ number: n, updatedAt: new Date().toISOString() }, null, 1));
+    } catch (_) {}
+}
 
 function quarantineSession(tag = 'loggedout') {
     const source = path.join(__dirname, 'session');
@@ -84,6 +100,15 @@ function startConnectionWatchdog() {
     if (watchdogTimer) return;
     watchdogTimer = setInterval(() => {
         if (isShuttingDown || connectionOpen) return;
+        if (pairingPending) {
+            if (Date.now() - pairingPendingSince > 600000) {
+                pairingPending = false;
+                console.error(chalk.yellow('[WATCHDOG] Pairing code kedaluwarsa (10 menit tidak dipakai). Watchdog kembali normal.'));
+            } else {
+                lastConnectionStateAt = Date.now();
+                return;
+            }
+        }
         const staleMs = Date.now() - lastConnectionStateAt;
         if (staleMs > 120000) {
             console.error(chalk.red(`[WATCHDOG] Koneksi WhatsApp mati >${Math.round(staleMs / 1000)}s. Restart proses agar systemd reconnect.`));
@@ -178,14 +203,17 @@ async function connectToWhatsApp() {
             setTimeout(async () => {
                 if (isShuttingDown || activeSock !== sock) return;
                 try {
-                    const rawNumber = process.env.PAIRING_NUMBER || process.argv[2] || await question(`\nSilahkan masukkan nomor (628xxx):\n`);
+                    const rawNumber = process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || process.argv[2] || loadSavedBotNumber() || (process.stdin.isTTY ? await question(`\nSilahkan masukkan nomor (628xxx):\n`) : '');
                     const phoneNumber = String(rawNumber).replace(/[^0-9]/g, '');
                     if (!phoneNumber) {
-                        console.log(chalk.red("Nomor WhatsApp tidak ditemukan untuk pairing code!"));
+                        console.log(chalk.red("Nomor bot belum diketahui. Set BOT_NUMBER di .env.sena / environment, atau jalankan setup.sh untuk pairing manual."));
                         return;
                     }
                     console.log(chalk.yellow(`Meminta pairing code untuk nomor: ${phoneNumber}...`));
                     let code = await sock.requestPairingCode(phoneNumber);
+                    pairingPending = true;
+                    pairingPendingSince = Date.now();
+                    saveBotNumber(phoneNumber);
                     code = code?.match(/.{1,4}/g)?.join("-") || code;
                     console.log(chalk.bold.green("\n================================="));
                     console.log(chalk.bold.blue("PAIRING CODE: ") + chalk.bold.white.bgBlue(` ${code} `));
@@ -248,6 +276,9 @@ async function connectToWhatsApp() {
                 connectionOpen = true;
                 lastConnectionStateAt = Date.now();
                 reconnectAttempts = 0;
+                pairingPending = false;
+                loggedOutRetryTried = false;
+                if (sock.user?.id) saveBotNumber(sock.user.id);
                 if (reconnectTimer) {
                     clearTimeout(reconnectTimer);
                     reconnectTimer = null;
@@ -279,18 +310,28 @@ async function connectToWhatsApp() {
                 console.log(chalk.yellow(`Koneksi terputus (code: ${statusCode ?? 'n/a'}):`), reasonMsg);
 
                 if (statusCode === DisconnectReason.loggedOut) {
-                    console.error(chalk.red("Sesi logged out (401). Sesi dipindah ke backup; proses keluar agar pairing ulang otomatis diminta saat start."));
+                    if (!loggedOutRetryTried) {
+                        loggedOutRetryTried = true;
+                        console.error(chalk.yellow("Sesi logged out (401). Mencoba reconnect 1x dengan sesi yang ada dulu..."));
+                        cleanupSocket(sock);
+                        if (activeSock === sock) activeSock = null;
+                        scheduleReconnect(2000);
+                        return;
+                    }
+                    console.error(chalk.red("Sesi tetap logged out (401). Memindahkan sesi ke backup lalu pairing ulang otomatis di proses ini (tanpa exit)..."));
                     try { sock.ev.removeAllListeners('creds.update'); } catch (_) {}
                     cleanupSocket(sock);
                     if (activeSock === sock) activeSock = null;
                     quarantineSession('loggedout');
-                    setTimeout(() => process.exit(1), 300);
+                    scheduleReconnect(1000);
                     return;
                 }
 
                 if (statusCode === DisconnectReason.connectionReplaced) {
-                    console.error(chalk.red("Koneksi digantikan sesi lain (440). Menghentikan proses untuk mencegah konflik."));
-                    process.exit(1);
+                    console.error(chalk.yellow("Koneksi digantikan sesi lain (440). Menunggu 15s lalu reconnect (bukan exit) agar tidak perang restart..."));
+                    reconnectAttempts += 1;
+                    scheduleReconnect(15000);
+                    return;
                 }
 
                 const delayMs = statusCode === DisconnectReason.restartRequired

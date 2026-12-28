@@ -2,11 +2,17 @@
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+# Kalau script dijalankan dari salinan di luar repo, cari root bot yang benar (ada sena-agent/).
+if [ ! -d "$BOT_DIR/sena-agent" ] && [ -d "$BOT_DIR/sena/sena-agent" ]; then BOT_DIR="$BOT_DIR/sena"; fi
+if [ ! -d "$BOT_DIR/sena-agent" ] && [ -d "$SCRIPT_DIR/../sena/sena-agent" ]; then BOT_DIR="$(cd "$SCRIPT_DIR/../sena" && pwd)"; fi
+SAVED_BOT_NUMBER=""
+[ -f "$BOT_DIR/control/bot_number.json" ] && SAVED_BOT_NUMBER="$(grep -oE '"number"[[:space:]]*:[[:space:]]*"[0-9]+"' "$BOT_DIR/control/bot_number.json" 2>/dev/null | grep -oE '[0-9]+' | head -n 1 || true)"
+[ -z "$SAVED_BOT_NUMBER" ] && [ -f "$BOT_DIR/.env.sena" ] && SAVED_BOT_NUMBER="$(grep -E '^BOT_NUMBER=' "$BOT_DIR/.env.sena" 2>/dev/null | tail -n 1 | cut -d= -f2 | tr -cd '0-9' || true)"
 USER_HOME="$HOME"
 CURRENT_USER="$(whoami)"
 ARCH="$(uname -m)"
 OWNER_NUMBER="${OWNER_NUMBER:-}"
-BOT_NUMBER="${BOT_NUMBER:-}"
+BOT_NUMBER="${BOT_NUMBER:-$SAVED_BOT_NUMBER}"
 INSTALL_AUTOCLIP="${INSTALL_AUTOCLIP:-1}"
 SKIP_PAIRING="${SKIP_PAIRING:-0}"
 USE_PM2="${USE_PM2:-auto}"
@@ -46,7 +52,7 @@ spin_stop_ok() { local msg="$1" detail="${2:-}"; kill $SPIN_PID 2>/dev/null || t
 spin_stop_fail() { local msg="$1"; kill $SPIN_PID 2>/dev/null || true; wait $SPIN_PID 2>/dev/null || true; printf '\r\033[1;31m  %-22s [░░░░░░░░░░] Gagal\033[0m\n' "$msg"; }
 done_ok() { local col=$(get_color); printf "\033[1;%sm  %-22s [██████████] Berhasil %s\033[0m\n" "$col" "$1" "${2:-}"; }
 done_warn() { printf "\033[1;33m  %-22s [████████░░] Lewati %s\033[0m\n" "$1" "${2:-}"; }
-trap 'status=$?; [ -n "$SPIN_PID" ] && kill $SPIN_PID 2>/dev/null; printf "\n  ✗ Gagal di baris %s (exit %s)\n" "$LINENO" "$status" >&2' ERR
+trap 'st=$?; [ -n "$SPIN_PID" ] && kill $SPIN_PID 2>/dev/null; [ "$st" -ne 141 ] && [ "$st" -ne 0 ] && printf "\n  ✗ Gagal di baris %s (exit %s)\n" "$LINENO" "$st" >&2; true' ERR
 digits() { printf '%s' "$1" | tr -cd '0-9'; }
 count_cpus() { local list="$1" total=0; IFS=',' read -ra parts <<< "$list"; for p in "${parts[@]}"; do if [[ "$p" == *"-"* ]]; then a="${p%-*}"; b="${p#*-}"; total=$((total + b - a + 1)); else total=$((total+1)); fi; done; echo "$total"; }
 show_header
@@ -111,20 +117,32 @@ else
 fi
 [ -n "$CHROME_BIN" ] && [ ! -x /opt/google/chrome/chrome ] && { "${SUDO[@]}" mkdir -p /opt/google/chrome; "${SUDO[@]}" ln -sfn "$CHROME_BIN" /opt/google/chrome/chrome; }
 spin_start "5. Dependensi NPM"
-( cd "$BOT_DIR"; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund >/tmp/sena_npm.log 2>&1 || npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1; else npm install --no-audit --no-fund >/tmp/sena_npm.log 2>&1; fi )
-[ -d "$BOT_DIR/mcp/chrome-devtools" ] && ( cd "$BOT_DIR/mcp/chrome-devtools"; npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1 || true )
-spin_stop_ok "5. Dependensi NPM"
+NPM_SKIP=0
+if [ -d "$BOT_DIR/node_modules" ] && [ -f "$BOT_DIR/node_modules/.package-lock.json" ]; then
+  NPM_SKIP=1
+else
+  ( cd "$BOT_DIR"; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund >/tmp/sena_npm.log 2>&1 || npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1; else npm install --no-audit --no-fund >/tmp/sena_npm.log 2>&1; fi )
+fi
+if [ -d "$BOT_DIR/mcp/chrome-devtools" ] && [ ! -f "$BOT_DIR/mcp/chrome-devtools/node_modules/.package-lock.json" ]; then ( cd "$BOT_DIR/mcp/chrome-devtools"; npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1 || true ); fi
+[ "$NPM_SKIP" = "1" ] && spin_stop_ok "5. Dependensi NPM" "(sudah terinstall)" || spin_stop_ok "5. Dependensi NPM"
 spin_start "6. Python + Venv"
 ensure_cmd python3 python3
 VENV_BOT="$USER_HOME/venv-bot"
 if [ ! -x "$VENV_BOT/bin/python" ]; then rm -rf "$VENV_BOT"; python3 -m venv "$VENV_BOT" >>/tmp/sena_py.log 2>&1 || true; fi
-"$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip setuptools wheel >>/tmp/sena_py.log 2>&1 || true
-"$VENV_BOT/bin/python" -m pip install --quiet httpx mcp >>/tmp/sena_py.log 2>&1 || true
+venv_pkg_ok() { "$1" -c "import $2" >/dev/null 2>&1; }
+if [ -x "$VENV_BOT/bin/python" ]; then
+  "$VENV_BOT/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip >>/tmp/sena_py.log 2>&1 || true
+  for _pkg in pip setuptools wheel httpx mcp; do
+    if ! venv_pkg_ok "$VENV_BOT/bin/python" "$_pkg"; then
+      "$VENV_BOT/bin/python" -m pip install --quiet "$_pkg" >>/tmp/sena_py.log 2>&1 || true
+    fi
+  done
+fi
 if [ "$INSTALL_AUTOCLIP" = "1" ]; then
   VENV_AUTOCLIP="$USER_HOME/venv-autoclip"
   [ ! -x "$VENV_AUTOCLIP/bin/python" ] && { rm -rf "$VENV_AUTOCLIP"; python3 -m venv "$VENV_AUTOCLIP" >>/tmp/sena_py.log 2>&1 || true; }
-  "$VENV_AUTOCLIP/bin/python" -m pip install --quiet --upgrade pip >>/tmp/sena_py.log 2>&1 || true
-  "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp >>/tmp/sena_py.log 2>&1 || true
+  "$VENV_AUTOCLIP/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet --upgrade pip >>/tmp/sena_py.log 2>&1 || true
+  venv_pkg_ok "$VENV_AUTOCLIP/bin/python" autoclip-mcp || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp >>/tmp/sena_py.log 2>&1 || true
 fi
 spin_stop_ok "6. Python + Venv"
 spin_start "7. OpenCode"
@@ -176,6 +194,7 @@ if [ -n "$OWNER_NUMBER" ] && [ -f "$SETTINGS_FILE" ]; then
   done_ok "  Owner" "($OWNER_NUMBER)"
 else done_warn "  Owner" "(belum diisi, edit control/settings.js)"; fi
 cat > "$BOT_DIR/.env.sena" <<EOF
+BOT_NUMBER=$BOT_NUMBER
 UV_THREADPOOL_SIZE=$SAFE_THREADS
 NODE_OPTIONS=--max-old-space-size=$((MEM_GB > 4 ? 2048 : 1024))
 LLAMA_ARG_THREADS=$SAFE_THREADS
@@ -189,15 +208,25 @@ else
   [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/sena-bot.service ] && "${SUDO[@]}" systemctl disable --now sena-bot >/dev/null 2>&1 || true
   [ "$HAS_SYSTEMD" = "1" ] && "${SUDO[@]}" env PATH="$PATH" pm2 startup systemd -u "$CURRENT_USER" --hp "$USER_HOME" >/dev/null 2>&1 || true
 fi
+# Tes sesi dulu: creds ada DAN registered -> cukup reconnect, tidak perlu pairing ulang.
+SESSION_OK=0
+if [ -f "$BOT_DIR/session/creds.json" ] && node -e "try{const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));process.exit(c.registered?0:1)}catch(e){process.exit(1)}" "$BOT_DIR/session/creds.json" >/dev/null 2>&1; then SESSION_OK=1; fi
 if [ "$SKIP_PAIRING" = "1" ]; then done_warn "9. Pairing" "(SKIP_PAIRING=1)"
-elif [ -f "$BOT_DIR/session/creds.json" ]; then done_ok "9. Pairing" "(sesi sudah ada)"
+elif [ "$SESSION_OK" = "1" ]; then
+  SESI_NUM="$(node -e "try{const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(String(c.me?.id||'').split('@')[0].split(':')[0].replace(/\D/g,''))}catch(e){}" "$BOT_DIR/session/creds.json" 2>/dev/null || true)"
+  [ -n "$SESI_NUM" ] && BOT_NUMBER="$SESI_NUM"
+  done_ok "9. Pairing" "(sesi terdaftar${SESI_NUM:+: $SESI_NUM}, reconnect saja)"
 else
-  if [ -z "$BOT_NUMBER" ] && [ -t 0 ]; then printf '  Nomor Bot (628xxx): '; read -r BOT_NUMBER; fi
+  [ -f "$BOT_DIR/session/creds.json" ] && done_warn "9. Pairing" "(sesi ada tapi tidak valid/logout — pairing ulang)"
+  if [ -z "$BOT_NUMBER" ] && [ -t 0 ]; then printf '  Nomor Bot (628xxx): '; read -r BOT_NUMBER || true; fi
   BOT_NUMBER="$(digits "$BOT_NUMBER")"
   if [ -n "$BOT_NUMBER" ] && [ -t 0 ]; then
     echo "  Pairing - masukkan kode 8 digit di WA HP..."
-    if PAIR_ONLY=1 PAIRING_NUMBER="$BOT_NUMBER" node index.js; then done_ok "9. Pairing"; else done_warn "9. Pairing" "(gagal, ulangi: node index.js)"; fi
-  else done_warn "9. Pairing" "(butuh terminal, jalankan: node index.js)"; fi
+    if (cd "$BOT_DIR" && PAIR_ONLY=1 PAIRING_NUMBER="$BOT_NUMBER" node index.js); then
+      done_ok "9. Pairing"
+      grep -q "^BOT_NUMBER=$BOT_NUMBER" "$BOT_DIR/.env.sena" 2>/dev/null || printf 'BOT_NUMBER=%s\n' "$BOT_NUMBER" >> "$BOT_DIR/.env.sena"
+    else done_warn "9. Pairing" "(gagal, ulangi: cd $BOT_DIR && node index.js)"; fi
+  else done_warn "9. Pairing" "(butuh nomor bot + terminal, atau set BOT_NUMBER lalu jalankan ulang setup.sh)"; fi
 fi
 spin_start "10. Jalankan Bot"
 start_bot() {
@@ -221,6 +250,7 @@ if [ -f "$BOT_DIR/session/creds.json" ]; then
   [ "$READY" = "1" ] && done_ok "  Control API" "(:5685 online)" || done_warn "  Control API" "(belum siap, cek pm2 logs)"
 else spin_stop_ok "10. Jalankan Bot" "(sesi belum ada, pairing dulu)"; fi
 echo
+PM2_NAME="${PM2_NAME:-sena}"
 rainbow "=========================================================="
 rainbow "  SETUP SELESAI"
 rainbow "  CPU: [$AFFINITY_LIST] = $AFFINITY_CPUS CPU -> thread $SAFE_THREADS"
