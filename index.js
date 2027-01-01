@@ -81,6 +81,142 @@ function saveBotNumber(raw) {
     } catch (_) {}
 }
 
+
+const SETTINGS_FILE = path.join(__dirname, 'control', 'settings.js');
+let startupWizardDone = false;
+let startupPairingNumber = '';
+
+function normalizePhoneNumber(raw) {
+    let n = String(raw || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+    if (n.startsWith('0')) n = '62' + n.slice(1);
+    else if (n.startsWith('8')) n = '62' + n;
+    return n;
+}
+
+function isValidPhoneNumber(n) {
+    return /^\d{9,15}$/.test(String(n || ''));
+}
+
+function savedOwnerNumber() {
+    const fromEnv = normalizePhoneNumber(process.env.MIMO_OWNER_NUMBER || process.env.OWNER_NUMBER || '');
+    if (isValidPhoneNumber(fromEnv)) return fromEnv;
+    const first = Array.isArray(global.owner) ? global.owner[0] : '';
+    const saved = normalizePhoneNumber(first);
+    return isValidPhoneNumber(saved) ? saved : '';
+}
+
+function saveOwnerNumber(raw) {
+    const n = normalizePhoneNumber(raw);
+    if (!isValidPhoneNumber(n)) return '';
+    global.owner = [n];
+    global.botname = 'MiMo Agent';
+    try {
+        let settings = fs.readFileSync(SETTINGS_FILE, 'utf8');
+        if (/global\.owner\s*=\s*\[[^\]]*\]/.test(settings)) {
+            settings = settings.replace(/global\.owner\s*=\s*\[[^\]]*\]/, `global.owner = ["${n}"]`);
+        } else {
+            settings += `\nglobal.owner = ["${n}"]\n`;
+        }
+        settings = settings.replace(/global\.botname\s*=\s*"[^"]*"/, 'global.botname = "MiMo Agent"');
+        fs.writeFileSync(SETTINGS_FILE, settings);
+    } catch (err) {
+        console.warn(chalk.yellow(`[MiMo Agent] Owner dipakai untuk sesi ini, tapi gagal simpan ke control/settings.js: ${err.message}`));
+    }
+    return n;
+}
+
+function readSessionInfo() {
+    try {
+        const credsPath = path.join(__dirname, 'session', 'creds.json');
+        const creds = JSON.parse(fs.readFileSync(credsPath, 'utf8'));
+        return {
+            exists: true,
+            registered: Boolean(creds.registered),
+            number: normalizePhoneNumber(creds.me?.id || ''),
+        };
+    } catch (_) {
+        return { exists: false, registered: false, number: '' };
+    }
+}
+
+async function promptPhoneNumber(label, saved = '') {
+    while (true) {
+        const hint = saved ? ` [Enter = ${saved}]` : '';
+        const answer = await question(`${label}${hint}: `);
+        const value = normalizePhoneNumber(answer) || saved;
+        if (isValidPhoneNumber(value)) return value;
+        console.log(chalk.red('Nomor tidak valid. Masukkan nomor WhatsApp lengkap, contoh 6281234567890.'));
+    }
+}
+
+async function startupWizard() {
+    if (startupWizardDone) return;
+    startupWizardDone = true;
+
+    const envBot = normalizePhoneNumber(process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || process.argv[2] || '');
+    const savedBot = loadSavedBotNumber();
+    const session = readSessionInfo();
+    const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
+        && process.env.MIMO_SKIP_WIZARD !== '1'
+        && process.env.SKIP_WIZARD !== '1';
+
+    if (!interactive) {
+        const owner = savedOwnerNumber();
+        if (owner) saveOwnerNumber(owner);
+        startupPairingNumber = isValidPhoneNumber(envBot) ? envBot : (session.number || savedBot);
+        if (startupPairingNumber) process.env.BOT_NUMBER = startupPairingNumber;
+        return;
+    }
+
+    console.log(chalk.bold.cyan('\n================================='));
+    console.log(chalk.bold.white('  MiMo Agent - WhatsApp Pairing'));
+    console.log(chalk.bold.cyan('================================='));
+
+    const owner = await promptPhoneNumber('Masukkan nomor Owner (628xxx)', savedOwnerNumber());
+    saveOwnerNumber(owner);
+    console.log(chalk.green(`Owner tersimpan: ${owner}`));
+
+    const forcedMode = String(process.env.MIMO_SESSION_MODE || '').trim().toLowerCase();
+    if (session.registered) {
+        const oldNumber = session.number || savedBot;
+        let choice = forcedMode === 'new' ? '2' : forcedMode === 'old' ? '1' : '';
+        while (!choice) {
+            console.log(chalk.yellow(`\nSesi lama ditemukan${oldNumber ? ` untuk nomor bot ${oldNumber}` : ''}.`));
+            console.log('1. Pakai sesi lama');
+            console.log('2. Pakai nomor bot baru (pairing ulang)');
+            choice = String(await question('Pilih 1/2 [1]: ')).trim() || '1';
+            if (choice !== '1' && choice !== '2') {
+                console.log(chalk.red('Pilihan harus 1 atau 2.'));
+                choice = '';
+            }
+        }
+
+        if (choice === '1') {
+            startupPairingNumber = oldNumber;
+            console.log(chalk.green('Memakai sesi lama, tidak perlu pairing ulang.'));
+        } else {
+            startupPairingNumber = await promptPhoneNumber('Masukkan nomor Bot baru (628xxx)', isValidPhoneNumber(envBot) ? envBot : '');
+            quarantineSession('ganti-nomor');
+            saveBotNumber(startupPairingNumber);
+            console.log(chalk.yellow(`Sesi lama dibackup. Pairing akan dikirim ke nomor bot baru: ${startupPairingNumber}`));
+        }
+    } else {
+        if (session.exists) {
+            console.log(chalk.yellow('\nSesi lama ada tapi belum terdaftar/logout. Sesi akan dibackup sebelum pairing.'));
+            quarantineSession('belum-terdaftar');
+        }
+        startupPairingNumber = await promptPhoneNumber(
+            'Masukkan nomor Bot (628xxx)',
+            isValidPhoneNumber(envBot) ? envBot : savedBot,
+        );
+        saveBotNumber(startupPairingNumber);
+        console.log(chalk.yellow(`Pairing akan dikirim ke nomor bot: ${startupPairingNumber}`));
+    }
+
+    if (startupPairingNumber) process.env.BOT_NUMBER = startupPairingNumber;
+    console.log('');
+}
+
 function quarantineSession(tag = 'loggedout') {
     const source = path.join(__dirname, 'session');
     if (!fs.existsSync(source)) return null;
@@ -147,6 +283,12 @@ async function connectToWhatsApp() {
     isConnecting = true;
 
     try {
+        await startupWizard();
+    } catch (err) {
+        console.error(chalk.red('[MiMo Agent] Startup wizard gagal:'), err?.message || err);
+    }
+
+    try {
         if (activeSock) {
             cleanupSocket(activeSock);
             activeSock = null;
@@ -163,7 +305,7 @@ async function connectToWhatsApp() {
         const sock = makeWASocket({
             ...(version ? { version } : {}),
             printQRInTerminal: !usePairingCode,
-            browser: ["Ubuntu", "Chrome", "20.0.04"],
+            browser: ["MiMo Agent", "Chrome", "20.0.04"],
             logger: baileysLogger,
             connectTimeoutMs: 30000,
             keepAliveIntervalMs: 25000,
@@ -203,10 +345,10 @@ async function connectToWhatsApp() {
             setTimeout(async () => {
                 if (isShuttingDown || activeSock !== sock) return;
                 try {
-                    const rawNumber = process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || process.argv[2] || loadSavedBotNumber() || (process.stdin.isTTY ? await question(`\nSilahkan masukkan nomor (628xxx):\n`) : '');
+                    const rawNumber = startupPairingNumber || process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || process.argv[2] || loadSavedBotNumber() || (process.stdin.isTTY ? await promptPhoneNumber('Masukkan nomor Bot (628xxx)') : '');
                     const phoneNumber = String(rawNumber).replace(/[^0-9]/g, '');
                     if (!phoneNumber) {
-                        console.log(chalk.red("Nomor bot belum diketahui. Set BOT_NUMBER di .env.sena / environment, atau jalankan setup.sh untuk pairing manual."));
+                        console.log(chalk.red("Nomor bot belum diketahui. Jalankan node index.js di terminal untuk wizard MiMo Agent, atau set BOT_NUMBER di environment."));
                         return;
                     }
                     console.log(chalk.yellow(`Meminta pairing code untuk nomor: ${phoneNumber}...`));
@@ -283,7 +425,7 @@ async function connectToWhatsApp() {
                     clearTimeout(reconnectTimer);
                     reconnectTimer = null;
                 }
-                console.log(chalk.green("==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <=="));
+                console.log(chalk.green("==> MiMo Agent BERHASIL TERHUBUNG KE WHATSAPP! <=="));
                 try {
                     require('./sena');
                 } catch (e) {
