@@ -1,21 +1,21 @@
-// Pastikan cache modul internal sena-agent dibersihkan saat plugin di-reload
+// Pastikan cache modul internal mimo-agent dibersihkan saat plugin di-reload
 for (const k of Object.keys(require.cache)) {
-    if (k.includes('/sena-agent/')) {
+    if (k.includes('/mimo-agent/')) {
         delete require.cache[k];
     }
 }
 
-const ConfigManager = require('../../sena-agent/config/ConfigManager');
-const RoleManager = require('../../sena-agent/permissions/RoleManager');
-const SessionManager = require('../../sena-agent/sessions/SessionManager');
-const OpencodeEngine = require('../../sena-agent/engine/OpencodeEngine');
-const OpencodeBootstrap = require('../../sena-agent/opencode/OpencodeBootstrap');
-const OpencodeModels = require('../../sena-agent/opencode/OpencodeModels');
-const OpencodeAgents = require('../../sena-agent/opencode/OpencodeAgents');
-const OpencodeProviders = require('../../sena-agent/opencode/OpencodeProviders');
-const OpencodeWizard = require('../../sena-agent/opencode/OpencodeWizard');
-const SkillManager = require('../../sena-agent/utils/SkillManager');
-const { sendRichCard } = require('../../sena-agent/utils/RichCardHelper');
+const ConfigManager = require('../../mimo-agent/config/ConfigManager');
+const RoleManager = require('../../mimo-agent/permissions/RoleManager');
+const SessionManager = require('../../mimo-agent/sessions/SessionManager');
+const OpencodeEngine = require('../../mimo-agent/engine/OpencodeEngine');
+const OpencodeBootstrap = require('../../mimo-agent/opencode/OpencodeBootstrap');
+const OpencodeModels = require('../../mimo-agent/opencode/OpencodeModels');
+const OpencodeAgents = require('../../mimo-agent/opencode/OpencodeAgents');
+const OpencodeProviders = require('../../mimo-agent/opencode/OpencodeProviders');
+const OpencodeWizard = require('../../mimo-agent/opencode/OpencodeWizard');
+const SkillManager = require('../../mimo-agent/utils/SkillManager');
+const { sendRichCard } = require('../../mimo-agent/utils/RichCardHelper');
 
 async function buildOpencodeModelLines(prefix, options = {}) {
     const settings = ConfigManager.getSettings();
@@ -280,7 +280,7 @@ module.exports = {
 
         // 2. Abaikan pesan output internal sistem MiMo Agent atau Tool
         if (
-            rawBody.startsWith('[SENA') ||
+            rawBody.startsWith('[MIMO') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
             rawBody.includes('MiMo Agent Sedang Berpikir') ||

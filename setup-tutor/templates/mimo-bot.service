@@ -1,5 +1,5 @@
 [Unit]
-Description=Sena WhatsApp Bot
+Description=MiMo Agent WhatsApp Bot
 After=network.target
 
 [Service]

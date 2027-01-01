@@ -171,7 +171,7 @@ class OpencodeBootstrap {
             const raw = this.cli(['debug', 'config']);
             const parsed = JSON.parse(raw);
             const docs = Array.isArray(parsed) ? parsed : [parsed];
-            const local = docs.find(d => String(d.path || '').includes('.sena-opencode'))
+            const local = docs.find(d => String(d.path || '').includes('.mimo-opencode'))
                 || docs[docs.length - 1]
                 || {};
             const info = local.info || {};

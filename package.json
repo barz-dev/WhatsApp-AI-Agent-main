@@ -6,7 +6,7 @@
     "type": "commonjs",
     "scripts": {
         "start": "node ./index.js",
-        "test": "node --check index.js && node --check sena.js && node --check sena-agent/engine/OpencodeEngine.js && node --test test/*.test.js"
+        "test": "node --check index.js && node --check mimo.js && node --check mimo-agent/engine/OpencodeEngine.js && node --test test/*.test.js"
     },
     "keywords": [
         "library",

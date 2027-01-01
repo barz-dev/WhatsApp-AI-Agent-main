@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const LocationHelper = require('../sena-agent/utils/LocationHelper');
-const MediaInputHelper = require('../sena-agent/utils/MediaInputHelper');
-const PromptContextHelper = require('../sena-agent/utils/PromptContextHelper');
+const LocationHelper = require('../mimo-agent/utils/LocationHelper');
+const MediaInputHelper = require('../mimo-agent/utils/MediaInputHelper');
+const PromptContextHelper = require('../mimo-agent/utils/PromptContextHelper');
 const api = require('../lib/group_control_api');
 const Cache = require('../lib/message_cache');
 

@@ -70,17 +70,17 @@ Sesi WhatsApp disimpan di folder `session/`. Jika sesi dicabut (401), folder dip
 
 ### systemd (kalau tersedia):
 ```bash
-sudo systemctl start sena-bot
-sudo systemctl status sena-bot
-journalctl -u sena-bot -f
+sudo systemctl start mimo-bot
+sudo systemctl status mimo-bot
+journalctl -u mimo-bot -f
 ```
 
 ### PM2 (fallback otomatis di container/Pterodactyl tanpa systemd):
 ```bash
 sudo npm install -g pm2      # kalau belum ada
-pm2 start index.js --name sena
+pm2 start index.js --name mimo
 pm2 save
 pm2 status
-pm2 logs sena
+pm2 logs mimo
 ```
 Catatan: `pm2 startup` butuh systemd - di container biarkan saja, cukup `pm2 save` (panel akan restore prosesnya saat restart).

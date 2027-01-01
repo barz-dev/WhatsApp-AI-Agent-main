@@ -353,7 +353,7 @@ class WhatsAppStreamWriter {
         this.isClosed = true;
         this.closeTimers();
 
-        const errText = `[SENA ERROR] Terjadi kendala saat memproses: ${errMsg}`;
+        const errText = `[MIMO ERROR] Terjadi kendala saat memproses: ${errMsg}`;
         this.currentText = errText;
 
         await this.enqueueEdit(async () => {

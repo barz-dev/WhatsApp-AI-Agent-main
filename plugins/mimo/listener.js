@@ -1,15 +1,15 @@
-// Pastikan cache modul internal sena-agent dibersihkan saat plugin di-reload
+// Pastikan cache modul internal mimo-agent dibersihkan saat plugin di-reload
 for (const k of Object.keys(require.cache)) {
-    if (k.includes('/sena-agent/')) {
+    if (k.includes('/mimo-agent/')) {
         delete require.cache[k];
     }
 }
 
-const ConfigManager = require('../../sena-agent/config/ConfigManager');
-const RoleManager = require('../../sena-agent/permissions/RoleManager');
-const OpencodeEngine = require('../../sena-agent/engine/OpencodeEngine');
-const OpencodeWizard = require('../../sena-agent/opencode/OpencodeWizard');
-const MediaInputHelper = require('../../sena-agent/utils/MediaInputHelper');
+const ConfigManager = require('../../mimo-agent/config/ConfigManager');
+const RoleManager = require('../../mimo-agent/permissions/RoleManager');
+const OpencodeEngine = require('../../mimo-agent/engine/OpencodeEngine');
+const OpencodeWizard = require('../../mimo-agent/opencode/OpencodeWizard');
+const MediaInputHelper = require('../../mimo-agent/utils/MediaInputHelper');
 
 const activeChats = new Set();
 const processedMessageIds = new Map();
@@ -17,14 +17,14 @@ const MAX_PROCESSED_IDS = 2000;
 const MEDIA_BUFFER_TTL_MS = 15000;
 const ALBUM_COLLECT_MS = 2000;
 
-if (!global.__senaMediaBuffer) {
-    global.__senaMediaBuffer = new Map();
+if (!global.__mimoMediaBuffer) {
+    global.__mimoMediaBuffer = new Map();
 }
-if (!global.__senaCollectingAlbums) {
-    global.__senaCollectingAlbums = new Set();
+if (!global.__mimoCollectingAlbums) {
+    global.__mimoCollectingAlbums = new Set();
 }
-const mediaBuffer = global.__senaMediaBuffer;
-const collectingAlbums = global.__senaCollectingAlbums;
+const mediaBuffer = global.__mimoMediaBuffer;
+const collectingAlbums = global.__mimoCollectingAlbums;
 
 function pushMediaBuffer(chatJid, senderJid, msg) {
     const key = `${chatJid}::${senderJid}`;
@@ -79,8 +79,8 @@ function isBotJid(jid, sock, botNumber) {
 }
 
 module.exports = {
-    name: "sena-listener",
-    category: "sena",
+    name: "mimo-listener",
+    category: "mimo",
     description: "Interceptor dan trigger otomatis AI Agent MiMo Agent (Reply, Mention, Nama)",
     before: async (context) => {
         const { m, sock, sender, botNumber } = context;
@@ -113,7 +113,7 @@ module.exports = {
 
         // 2. Abaikan pesan output internal sistem MiMo Agent atau Tool
         if (
-            rawBody.startsWith('[SENA') ||
+            rawBody.startsWith('[MIMO') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
             rawBody.includes('MiMo Agent Sedang Berpikir') ||
@@ -222,9 +222,9 @@ module.exports = {
             }
         }
 
-        // Trigger 3: Memanggil kata kunci "sena" (case-insensitive)
+        // Trigger 3: Memanggil kata kunci "mimo" (case-insensitive)
         if (!isTriggered) {
-            if (/\bsena\b/i.test(rawBody)) {
+            if (/\bmimo\b/i.test(rawBody)) {
                 isTriggered = true;
             }
         }
@@ -244,7 +244,7 @@ module.exports = {
                 pushMediaBuffer(m.chat, sender, m);
                 return false;
             }
-            console.log(`[SENA] Chat ${m.chat} sedang diproses. Mengabaikan pesan bertumpuk.`);
+            console.log(`[MIMO] Chat ${m.chat} sedang diproses. Mengabaikan pesan bertumpuk.`);
             return false;
         }
 
@@ -267,7 +267,7 @@ module.exports = {
             await OpencodeEngine.handleMessage(context);
             return true;
         } catch (err) {
-            console.error('[SENA LISTENER ERROR]:', err);
+            console.error('[MIMO LISTENER ERROR]:', err);
             return false;
         } finally {
             activeChats.delete(m.chat);

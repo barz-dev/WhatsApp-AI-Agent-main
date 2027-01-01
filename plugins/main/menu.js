@@ -64,9 +64,9 @@ module.exports = {
         }
 
         if (selectedCat === 'mimo') {
-            const senaPlugin = require('../sena/sena');
-            if (senaPlugin && typeof senaPlugin.run === 'function') {
-                return senaPlugin.run({ ...context, command: 'mimo', args: ['help'] });
+            const mimoPlugin = require('../mimo/mimo');
+            if (mimoPlugin && typeof mimoPlugin.run === 'function') {
+                return mimoPlugin.run({ ...context, command: 'mimo', args: ['help'] });
             }
         }
 

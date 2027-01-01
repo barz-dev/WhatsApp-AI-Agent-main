@@ -1,12 +1,12 @@
 # 06. PANDUAN KHUSUS AI AGENT DI VPS BARU (AI RUNBOOK)
 
-Dokumen ini adalah *Standard Operating Procedure* yang bisa dieksekusi mandiri oleh AI Agent saat diminta mengonfigurasi Sena di server VPS baru.
+Dokumen ini adalah *Standard Operating Procedure* yang bisa dieksekusi mandiri oleh AI Agent saat diminta mengonfigurasi MiMo Agent di server VPS baru.
 
 ---
 
 ## 1. Identifikasi Konteks Kerja
 
-Sena adalah **WhatsApp AI Agent (Sena)** yang berjalan murni di atas **engine OpenCode**.
+MiMo Agent adalah **WhatsApp AI Agent (MiMo Agent)** yang berjalan murni di atas **engine OpenCode**.
 
 Terdiri dari 3 entitas yang harus aktif:
 1. **OpenCode Shared Service** (HTTP + SSE, default `127.0.0.1:49374`) — mengelola model LLM, sesi, agent, MCP, dan skills.
@@ -19,7 +19,7 @@ Terdiri dari 3 entitas yang harus aktif:
 
 ### Langkah 1: Masuk ke Direktori Bot
 ```bash
-cd /path/ke/Sena
+cd /path/ke/WhatsApp-AI-Agent-main
 pwd
 ```
 
@@ -36,14 +36,14 @@ Script ini akan:
 - Membuat `~/venv-bot` + dependensi MCP Python.
 - Memasang dependensi npm di root dan `mcp/chrome-devtools`.
 - Mendeteksi/memasang OpenCode, menyalakan service, dan membuat project config.
-- Memasang unit systemd `sena-bot.service` - atau otomatis fallback ke **pm2** kalau container tanpa systemd (Pterodactyl/PRoot).
+- Memasang unit systemd `mimo-bot.service` - atau otomatis fallback ke **pm2** kalau container tanpa systemd (Pterodactyl/PRoot).
 
 ### Langkah 3: Verifikasi OpenCode
 ```bash
 opencode --version
 opencode service status
-ls -l /root/.sena-opencode/.opencode/opencode.jsonc
-cd /root/.sena-opencode
+ls -l /root/.mimo-opencode/.opencode/opencode.jsonc
+cd /root/.mimo-opencode
 opencode mcp list        # wa_control & chrome_devtools connected
 opencode debug agents    # wa-owner, wa-delegate, wa-user
 ```
@@ -69,18 +69,18 @@ Ambil kode pairing 8 digit dari log terminal, lalu masukkan di WhatsApp HP: **Pe
 
 Setelah log menampilkan `==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <==`, hentikan proses foreground lalu jalankan sebagai service:
 ```bash
-sudo systemctl start sena-bot
-sudo systemctl status sena-bot
+sudo systemctl start mimo-bot
+sudo systemctl status mimo-bot
 
 # tanpa systemd (container/Pterodactyl):
-pm2 start index.js --name sena && pm2 save
+pm2 start index.js --name mimo && pm2 save
 pm2 status
 ```
 
 ### Langkah 7: Pengujian Operasional
 Kirim pesan WhatsApp:
-- Ketik `halo sena` atau tag bot.
-- Verifikasi bot menjawab dengan identitas Sena dan streaming berjalan.
+- Ketik `halo mimo` atau tag bot.
+- Verifikasi bot menjawab dengan identitas MiMo Agent dan streaming berjalan.
 
 ---
 

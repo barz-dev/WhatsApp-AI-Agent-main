@@ -239,7 +239,7 @@ class OpencodeEngine {
 
     _finalize(run, text, errMessage) {
         if (!run || run.done) return;
-        if (process.env.SENA_OPENCODE_DEBUG) {
+        if (process.env.MIMO_OPENCODE_DEBUG) {
             console.log('[OC FINAL]', JSON.stringify(String(text || '')).slice(0, 160), errMessage || '');
         }
         run.done = true;
@@ -301,7 +301,7 @@ class OpencodeEngine {
         if (typeof router.waitForConnected === 'function') {
             await router.waitForConnected(3000);
         }
-        if (process.env.SENA_OPENCODE_DEBUG) {
+        if (process.env.MIMO_OPENCODE_DEBUG) {
             console.log('[OC DEBUG] connected=', router.connected, 'url=', (() => { try { return this.client.url(); } catch (_) { return null; } })());
         }
 
@@ -394,7 +394,7 @@ class OpencodeEngine {
                 if (run.done) return;
                 const type = event?.type || '';
                 const data = event?.data || {};
-                if (process.env.SENA_OPENCODE_DEBUG) {
+                if (process.env.MIMO_OPENCODE_DEBUG) {
                     console.log('[OC EVENT]', type, JSON.stringify(data).slice(0, 160));
                 }
 

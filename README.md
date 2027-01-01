@@ -10,17 +10,7 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 
 ---
 
-## Evolution: Successor to the Legacy "Mimo" Architecture
-
-MiMo Agent is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **mimo**.
-
-### Why Noppo Was Deprecated
-- **Monolithic & Coupled Design**: message handling, raw socket manipulation, prompt construction, and external tool calls lived in tangled handler loops.
-- **Fragmented Tooling**: tool interactions were scattered across helper scripts without a unified protocol.
-- **Session Drift & State Pollution**: ongoing chat context across groups caused collisions, dropped turns, and memory leaks.
-- **Poor Maintainability**: small changes to instructions or capabilities broke unrelated commands.
-
-### The MiMo Agent Solution
+## Architecture Highlights
 - **Single AI Harness**: all AI turns run through the **OpenCode** engine (shared HTTP + SSE service) with per-chat session bindings, model catalog, MCP, and skills.
 - **Clean Layer Separation**: the Baileys socket gateway, the internal HTTP Control API, and the AI harness operate independently.
 - **Industry Standard Protocols**: external tools conform to the **Model Context Protocol (MCP)** via stdio JSON-RPC.
@@ -37,7 +27,7 @@ MiMo Agent is the complete rewrite and structural evolution of an earlier WhatsA
                ▼
    [ llamabaileys Multi-Device Client ] ── (Incoming Message / Mention / Quoted Context)
                │
-               ├──► [ MiMo Agent Trigger & Listener ] (plugins/sena/listener.js)
+               ├──► [ MiMo Agent Trigger & Listener ] (plugins/mimo/listener.js)
                │           │
                │           ▼
                │     [ OpencodeEngine.js ] ──► [ OpenCode Shared Service :49374 ]
@@ -83,7 +73,7 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 - **Strict isolation**: one chat = one session binding; per-chat concurrency guard; album buffering for multi-image turns.
 
 ### 3. Automatic OpenCode Bootstrap
-`OpencodeBootstrap.js` generates `~/.sena-opencode/.opencode/opencode.jsonc` from the repo template (MCP from `mcp/servers.json`, skills from `skills/`, persona `soul.md`, agents), disables the global `rea` MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
+`OpencodeBootstrap.js` generates `~/.mimo-opencode/.opencode/opencode.jsonc` from the repo template (MCP from `mcp/servers.json`, skills from `skills/`, persona `soul.md`, agents), disables the global `rea` MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
 
 ### 4. Mention, LID, & Quoted Reply Context Enrichment
 `PromptContextHelper.js` strips invisible WhatsApp Unicode directional isolates, preserves tagged mentions (`@~name`, `@number`), resolves `@lid` identities to phone numbers/pushnames, and injects quoted reply context automatically.
@@ -126,7 +116,7 @@ The script will:
 1. Install base OS packages (Node.js 22 LTS, Python 3, Google Chrome headless, FFmpeg).
 2. Create `~/venv-bot` with `httpx` + `mcp` and install npm dependencies for the bot and `mcp/chrome-devtools`.
 3. Detect/auto-install **OpenCode**, start its service, generate the dynamic project config, and validate `mcp list`/agents.
-4. Register `sena-bot.service` and execute MCP smoke tests.
+4. Register `mimo-bot.service` and execute MCP smoke tests.
 
 ### 3. Configure Owner Number & Launch Bot
 Set your WhatsApp owner number in `control/settings.js`, then run:
@@ -188,7 +178,7 @@ Every OpenCode subcommand also works without the namespace, e.g. `.mimo models`,
 ## Directory Layout
 
 ```text
-Sena/
+WhatsApp-AI-Agent-main/
 ├── control/                             # HTTP Control API & bot settings
 │   └── settings.js                      # Owner numbers, bot name, pairing config
 ├── lib/                                 # Database managers, media store, group helpers
@@ -196,7 +186,7 @@ Sena/
 │   ├── muted_manager.js                 # Per-group mute manager + admin checks
 │   ├── group_control_api.js             # Internal REST bridge for WhatsApp MCP
 │   └── message_cache.js                 # In-memory message store and quoted resolver
-├── sena-agent/                         # OpenCode engine integration
+├── mimo-agent/                         # OpenCode engine integration
 │   ├── engine/OpencodeEngine.js         # HTTP/SSE client for OpenCode shared service
 │   ├── opencode/                        # Client, SSE, bootstrap, models, providers, agents, wizard
 │   ├── permissions/RoleManager.js       # OWNER / DELEGATE / USER resolution
@@ -212,8 +202,8 @@ Sena/
 │   ├── smoke_test.py                    # WhatsApp MCP verification
 │   └── smoke_test_chrome.py             # Chrome DevTools MCP verification
 ├── plugins/                             # Extensible plugin system (18 plugins)
-│   ├── sena/listener.js                # AI trigger & concurrency guard
-│   ├── sena/sena.js                  # OpenCode admin & control commands
+│   ├── mimo/listener.js                # AI trigger & concurrency guard
+│   ├── mimo/mimo.js                  # OpenCode admin & control commands
 │   ├── grup/mute.js                     # Group mute & auto-delete hook
 │   ├── owner/ban.js                     # Bot ban/unban commands
 │   └── kontrol/kontrol.js              # HTTP control API lifecycle
@@ -226,7 +216,7 @@ Sena/
 │   └── template-cloner/                 # TemplateSpec v2 cloner skill
 ├── CHANGELOG.md                         # Release notes
 ├── index.js                             # Baileys socket connection & reconnect lifecycle
-├── sena.js                            # Message dispatcher & command router
+├── mimo.js                            # Message dispatcher & command router
 └── package.json                         # Project manifest (v0.8.0)
 ```
 
