@@ -2,7 +2,7 @@ const fs = require('fs')
 
 global.namaown = "barz-dev"
 global.prefix = "."
-global.botname = "Sena Byte"
+global.botname = "MiMo Agent"
 global.botversion = "v1.0"
 global.botdev = "barz.web.id"
 global.github = "https://github.com/barz-dev"

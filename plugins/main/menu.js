@@ -41,7 +41,7 @@ module.exports = {
             return {
                 header: "",
                 title: label,
-                description: cat === 'sena' ? 'Panduan lengkap perintah Sena Byte Quad-Engine' : `Lihat daftar fitur ${cat}`,
+                description: cat === 'sena' ? 'Panduan lengkap perintah MiMo Agent Quad-Engine' : `Lihat daftar fitur ${cat}`,
                 id: cat === 'sena' ? `${prefix}sena help` : `${prefix}menu ${cat}`
             };
         });

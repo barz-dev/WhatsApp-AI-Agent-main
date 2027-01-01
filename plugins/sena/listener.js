@@ -81,7 +81,7 @@ function isBotJid(jid, sock, botNumber) {
 module.exports = {
     name: "sena-listener",
     category: "sena",
-    description: "Interceptor dan trigger otomatis AI Agent Sena Byte (Reply, Mention, Nama)",
+    description: "Interceptor dan trigger otomatis AI Agent MiMo Agent (Reply, Mention, Nama)",
     before: async (context) => {
         const { m, sock, sender, botNumber } = context;
 
@@ -111,13 +111,13 @@ module.exports = {
             return false;
         }
 
-        // 2. Abaikan pesan output internal sistem Sena Byte atau Tool
+        // 2. Abaikan pesan output internal sistem MiMo Agent atau Tool
         if (
             rawBody.startsWith('[SENA') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
-            rawBody.includes('Sena Byte Sedang Berpikir') ||
-            rawBody.includes('Sena Byte was thinking of the best solution') ||
+            rawBody.includes('MiMo Agent Sedang Berpikir') ||
+            rawBody.includes('MiMo Agent was thinking of the best solution') ||
             rawBody.startsWith('*Running ') ||
             rawBody.startsWith('Running ') ||
             rawBody.startsWith('*Success ') ||
@@ -149,7 +149,7 @@ module.exports = {
             return false;
         }
 
-        // 5. Cek apakah AI Agent Sena Byte aktif secara global
+        // 5. Cek apakah AI Agent MiMo Agent aktif secara global
         const settings = ConfigManager.getSettings();
         if (!settings.enabled) {
             return false;
@@ -172,7 +172,7 @@ module.exports = {
             return false;
         }
 
-        // 7. Evaluasi Trigger Pemanggilan Sena Byte:
+        // 7. Evaluasi Trigger Pemanggilan MiMo Agent:
         let isTriggered = false;
 
         // Trigger 0: pesan Owner selalu ditanggapi (bisa dimatikan via alwaysRespondOwner)

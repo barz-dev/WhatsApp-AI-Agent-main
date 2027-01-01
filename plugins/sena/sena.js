@@ -265,7 +265,7 @@ module.exports = {
     name: 'sena',
     category: 'sena',
     command: ['sena', '.sena', '/sena', '!sena'],
-    description: 'Konfigurasi dan manajemen AI Agent Sena Byte (OpenCode Engine)',
+    description: 'Konfigurasi dan manajemen AI Agent MiMo Agent (OpenCode Engine)',
     owner: true,
     run: async (context) => {
         const { m, args, prefix, isCreator, isOwner, reply, sender } = context;
@@ -278,13 +278,13 @@ module.exports = {
             return;
         }
 
-        // 2. Abaikan pesan output internal sistem Sena Byte atau Tool
+        // 2. Abaikan pesan output internal sistem MiMo Agent atau Tool
         if (
             rawBody.startsWith('[SENA') ||
             rawBody.startsWith('[TOOL') ||
             rawBody.includes('[GUARDRAIL]') ||
-            rawBody.includes('Sena Byte Sedang Berpikir') ||
-            rawBody.includes('Sena Byte was thinking of the best solution') ||
+            rawBody.includes('MiMo Agent Sedang Berpikir') ||
+            rawBody.includes('MiMo Agent was thinking of the best solution') ||
             rawBody.startsWith('*Running ') ||
             rawBody.startsWith('Running ') ||
             rawBody.startsWith('*Success ') ||
@@ -350,20 +350,20 @@ module.exports = {
         // Command: .sena on
         if (subCmd === 'on') {
             ConfigManager.setEnabled(true);
-            return sendRichCard(context, 'Sena Byte Status', [
+            return sendRichCard(context, 'MiMo Agent Status', [
                 '> Status Agent : *[AKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Sena Byte siap merespons interaksi.'
+                '> Keterangan   : Agent MiMo Agent siap merespons interaksi.'
             ]);
         }
 
         // Command: .sena off
         if (subCmd === 'off') {
             ConfigManager.setEnabled(false);
-            return sendRichCard(context, 'Sena Byte Status', [
+            return sendRichCard(context, 'MiMo Agent Status', [
                 '> Status Agent : *[NONAKTIF]*',
                 '> Engine       : *OpenCode (Shared Service)*',
-                '> Keterangan   : Agent Sena Byte dinonaktifkan sementara.'
+                '> Keterangan   : Agent MiMo Agent dinonaktifkan sementara.'
             ]);
         }
 
@@ -371,14 +371,14 @@ module.exports = {
         if (subCmd === 'setresponse') {
             const targetMode = String(subArgs[0] || '').toLowerCase();
             if (!['own', 'all'].includes(targetMode)) {
-                return sendRichCard(context, 'Sena Byte Set Response', [
+                return sendRichCard(context, 'MiMo Agent Set Response', [
                     `> Penggunaan : *${prefix}sena setresponse own* atau *all*`,
                     '> own        : Hanya merespons Owner',
                     '> all        : Merespons seluruh pengguna'
                 ]);
             }
             ConfigManager.setResponseMode(targetMode);
-            return sendRichCard(context, 'Sena Byte Response Mode', [
+            return sendRichCard(context, 'MiMo Agent Response Mode', [
                 `> Mode Respon : *[${targetMode.toUpperCase()}]*`,
                 `> Keterangan  : Agent akan merespons *${targetMode === 'own' ? 'Khusus Owner' : 'Semua Pengguna'}*.`
             ]);
@@ -767,10 +767,10 @@ module.exports = {
 
         // Command: .sena help
         if (subCmd === 'help') {
-            return sendRichCard(context, 'Panduan Lengkap Sena Byte OpenCode', buildOpencodeHelpLines(prefix));
+            return sendRichCard(context, 'Panduan Lengkap MiMo Agent OpenCode', buildOpencodeHelpLines(prefix));
         }
 
         // Default: .sena status
-        return sendRichCard(context, 'Sena Byte Agent Settings', await buildOpencodeStatusLines(prefix));
+        return sendRichCard(context, 'MiMo Agent Agent Settings', await buildOpencodeStatusLines(prefix));
     }
 };

@@ -1,4 +1,4 @@
-# Sena (v0.8.0) — OpenCode Edition
+# MiMo Agent (v0.8.0) — OpenCode Edition
 
 Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi-Device socket, running on the **OpenCode engine harness** with dual native Model Context Protocol (MCP) servers (`wa_control` + `chrome_devtools`, 99 tools).
 
@@ -12,7 +12,7 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 
 ## Evolution: Successor to the Legacy "Noppo" Architecture
 
-Sena is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **Noppo**.
+MiMo Agent is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **Noppo**.
 
 ### Why Noppo Was Deprecated
 - **Monolithic & Coupled Design**: message handling, raw socket manipulation, prompt construction, and external tool calls lived in tangled handler loops.
@@ -20,7 +20,7 @@ Sena is the complete rewrite and structural evolution of an earlier WhatsApp AI 
 - **Session Drift & State Pollution**: ongoing chat context across groups caused collisions, dropped turns, and memory leaks.
 - **Poor Maintainability**: small changes to instructions or capabilities broke unrelated commands.
 
-### The Sena Solution
+### The MiMo Agent Solution
 - **Single AI Harness**: all AI turns run through the **OpenCode** engine (shared HTTP + SSE service) with per-chat session bindings, model catalog, MCP, and skills.
 - **Clean Layer Separation**: the Baileys socket gateway, the internal HTTP Control API, and the AI harness operate independently.
 - **Industry Standard Protocols**: external tools conform to the **Model Context Protocol (MCP)** via stdio JSON-RPC.
@@ -37,7 +37,7 @@ Sena is the complete rewrite and structural evolution of an earlier WhatsApp AI 
                ▼
    [ llamabaileys Multi-Device Client ] ── (Incoming Message / Mention / Quoted Context)
                │
-               ├──► [ Sena Trigger & Listener ] (plugins/sena/listener.js)
+               ├──► [ MiMo Agent Trigger & Listener ] (plugins/sena/listener.js)
                │           │
                │           ▼
                │     [ OpencodeEngine.js ] ──► [ OpenCode Shared Service :49374 ]
@@ -101,7 +101,7 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 | [06. VPS Deployment SOP](setup-tutor/06_PANDUAN_KHUSUS_AI_AGENT_VPS_BARU.md) | Step-by-step autonomous deployment. |
 | [07. Maintenance & Troubleshooting](setup-tutor/07_MAINTENANCE_LOGS_DAN_TROUBLESHOOTING.md) | Logs, diagnostics, admin commands, common issues. |
 | [09. Setup OpenCode Engine](setup-tutor/09_SETUP_OPENCODE_ENGINE.md) | Shared service, SSE, auto-bootstrap, models, commands, troubleshooting. |
-| [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with Sena persona and moderation rules. |
+| [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with MiMo Agent persona and moderation rules. |
 | [One-Click Installer](setup-tutor/setup.sh) | Automated installer for dependencies, OpenCode, systemd/pm2 service, MCP. |
 
 ---

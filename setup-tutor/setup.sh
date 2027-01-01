@@ -33,7 +33,7 @@ show_header() {
 ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚═══╝  ╚═╝     ╚══════╝
 BANNER
   printf "\033[0m"
-  rainbow "  BARZ SENA AGENT - SETUP V4"
+  rainbow "  MiMo Agent - SETUP V5"
   rainbow "  Bot : $BOT_DIR"
 }
 SUDO=()
@@ -54,6 +54,40 @@ done_ok() { local col=$(get_color); printf "\033[1;%sm  %-22s [█████�
 done_warn() { printf "\033[1;33m  %-22s [████████░░] Lewati %s\033[0m\n" "$1" "${2:-}"; }
 trap 'st=$?; [ -n "$SPIN_PID" ] && kill $SPIN_PID 2>/dev/null; [ "$st" -ne 141 ] && [ "$st" -ne 0 ] && printf "\n  ✗ Gagal di baris %s (exit %s)\n" "$LINENO" "$st" >&2; true' ERR
 digits() { printf '%s' "$1" | tr -cd '0-9'; }
+
+normalize_phone() {
+  local n
+  n="$(printf '%s' "$1" | tr -cd '0-9')"
+  case "$n" in
+    0*) n="62${n#0}" ;;
+    8*) n="62$n" ;;
+  esac
+  printf '%s' "$n"
+}
+valid_phone() { [[ "$1" =~ ^[0-9]{9,15}$ ]]; }
+prompt_phone() {
+  local label="$1" saved="${2:-}" value=""
+  while true; do
+    if [ -n "$saved" ]; then printf '  %s [Enter = %s]: ' "$label" "$saved" >&2
+    else printf '  %s: ' "$label" >&2; fi
+    read -r value || true
+    value="$(normalize_phone "$value")"
+    [ -z "$value" ] && value="$saved"
+    if valid_phone "$value"; then printf '%s' "$value"; return 0; fi
+    printf '  Nomor tidak valid. Contoh: 6281234567890\n' >&2
+  done
+}
+write_env_sena() {
+  cat > "$BOT_DIR/.env.sena" <<EOF
+OWNER_NUMBER=$OWNER_NUMBER
+BOT_NUMBER=$BOT_NUMBER
+UV_THREADPOOL_SIZE=$SAFE_THREADS
+NODE_OPTIONS=--max-old-space-size=$((MEM_GB > 4 ? 2048 : 1024))
+LLAMA_ARG_THREADS=$SAFE_THREADS
+LLAMA_ARG_THREADS_BATCH=$SAFE_THREADS
+EOF
+}
+
 count_cpus() { local list="$1" total=0; IFS=',' read -ra parts <<< "$list"; for p in "${parts[@]}"; do if [[ "$p" == *"-"* ]]; then a="${p%-*}"; b="${p#*-}"; total=$((total + b - a + 1)); else total=$((total+1)); fi; done; echo "$total"; }
 show_header
 IS_CONTAINER=0
@@ -187,19 +221,14 @@ SERVICE_MODE="pm2"; [ "$HAS_SYSTEMD" = "1" ] && [ "$USE_PM2" != "1" ] && [ "$IS_
 spin_stop_ok "8. PM2 + Owner" "(mode: $SERVICE_MODE)"
 SETTINGS_FILE="$BOT_DIR/control/settings.js"
 [ ! -f "$SETTINGS_FILE" ] && [ -f "$BOT_DIR/setup-tutor/templates/settings.js" ] && cp "$BOT_DIR/setup-tutor/templates/settings.js" "$SETTINGS_FILE"
-if [ -z "$OWNER_NUMBER" ] && [ -t 0 ]; then printf '  Nomor Owner (628xxx): '; read -r OWNER_NUMBER; fi
-OWNER_NUMBER="$(digits "$OWNER_NUMBER")"
+OWNER_NUMBER="$(normalize_phone "$OWNER_NUMBER")"
+if ! valid_phone "$OWNER_NUMBER" && [ -t 0 ]; then OWNER_NUMBER="$(prompt_phone 'Nomor Owner (628xxx)')"; fi
 if [ -n "$OWNER_NUMBER" ] && [ -f "$SETTINGS_FILE" ]; then
   node -e "const fs=require('fs');const p=process.argv[1];let s=fs.readFileSync(p,'utf8');s=s.replace(/global\.owner = \[[^\]]*\]/,'global.owner = [\"$OWNER_NUMBER\"]');fs.writeFileSync(p,s);" "$SETTINGS_FILE"
   done_ok "  Owner" "($OWNER_NUMBER)"
 else done_warn "  Owner" "(belum diisi, edit control/settings.js)"; fi
-cat > "$BOT_DIR/.env.sena" <<EOF
-BOT_NUMBER=$BOT_NUMBER
-UV_THREADPOOL_SIZE=$SAFE_THREADS
-NODE_OPTIONS=--max-old-space-size=$((MEM_GB > 4 ? 2048 : 1024))
-LLAMA_ARG_THREADS=$SAFE_THREADS
-LLAMA_ARG_THREADS_BATCH=$SAFE_THREADS
-EOF
+BOT_NUMBER="$(normalize_phone "$BOT_NUMBER")"
+write_env_sena
 if [ "$SERVICE_MODE" = "systemd" ]; then
   sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" -e "s|{{USER_HOME}}|$USER_HOME|g" -e "s|{{BOT_DIR}}|$BOT_DIR|g" -e "s|{{NODE_BIN}}|$NODE_BIN|g" "$BOT_DIR/setup-tutor/templates/sena-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/sena-bot.service >/dev/null
   "${SUDO[@]}" systemctl daemon-reload; "${SUDO[@]}" systemctl enable sena-bot >/dev/null 2>&1 || true
@@ -211,20 +240,52 @@ fi
 # Tes sesi dulu: creds ada DAN registered -> cukup reconnect, tidak perlu pairing ulang.
 SESSION_OK=0
 if [ -f "$BOT_DIR/session/creds.json" ] && node -e "try{const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));process.exit(c.registered?0:1)}catch(e){process.exit(1)}" "$BOT_DIR/session/creds.json" >/dev/null 2>&1; then SESSION_OK=1; fi
+SESI_NUM=""
+if [ "$SESSION_OK" = "1" ]; then
+  SESI_NUM="$(node -e "try{const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(String(c.me?.id||'').split('@')[0].split(':')[0].replace(/\D/g,''))}catch(e){}" "$BOT_DIR/session/creds.json" 2>/dev/null || true)"
+  SESI_NUM="$(normalize_phone "$SESI_NUM")"
+fi
+SESSION_CHOICE="${MIMO_SESSION_MODE:-}"
+if [ "$SKIP_PAIRING" != "1" ] && [ "$SESSION_OK" = "1" ] && [ -t 0 ] && [ -z "$SESSION_CHOICE" ]; then
+  echo
+  echo "  Sesi lama ditemukan${SESI_NUM:+ untuk nomor bot $SESI_NUM}."
+  echo "  1. Pakai sesi lama"
+  echo "  2. Pakai nomor bot baru (pairing ulang)"
+  while true; do
+    printf '  Pilih 1/2 [1]: '; read -r SESSION_CHOICE || true
+    SESSION_CHOICE="${SESSION_CHOICE:-1}"
+    case "$SESSION_CHOICE" in 1|2|old|new) break ;; *) echo "  Pilihan harus 1 atau 2."; SESSION_CHOICE="" ;; esac
+  done
+fi
+if [ "$SESSION_OK" = "1" ] && { [ "$SESSION_CHOICE" = "2" ] || [ "$SESSION_CHOICE" = "new" ]; }; then
+  if [ -t 0 ]; then BOT_NUMBER="$(prompt_phone 'Nomor Bot baru (628xxx)')"
+  else BOT_NUMBER="$(normalize_phone "$BOT_NUMBER")"; fi
+  if valid_phone "$BOT_NUMBER"; then
+    SESSION_BACKUP="$BOT_DIR/session_backup_$(date +%Y%m%d-%H%M%S)"
+    mv "$BOT_DIR/session" "$SESSION_BACKUP"
+    SESSION_OK=0
+    write_env_sena
+    done_warn "9. Pairing" "(sesi lama dibackup ke $(basename "$SESSION_BACKUP"), pairing ke nomor baru $BOT_NUMBER)"
+  else
+    done_warn "9. Pairing" "(nomor bot baru tidak valid, sesi lama tidak diubah)"
+    SESSION_CHOICE="1"
+  fi
+fi
 if [ "$SKIP_PAIRING" = "1" ]; then done_warn "9. Pairing" "(SKIP_PAIRING=1)"
 elif [ "$SESSION_OK" = "1" ]; then
-  SESI_NUM="$(node -e "try{const c=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(String(c.me?.id||'').split('@')[0].split(':')[0].replace(/\D/g,''))}catch(e){}" "$BOT_DIR/session/creds.json" 2>/dev/null || true)"
   [ -n "$SESI_NUM" ] && BOT_NUMBER="$SESI_NUM"
-  done_ok "9. Pairing" "(sesi terdaftar${SESI_NUM:+: $SESI_NUM}, reconnect saja)"
+  write_env_sena
+  done_ok "9. Pairing" "(sesi lama terdaftar${SESI_NUM:+: $SESI_NUM}, reconnect saja)"
 else
   [ -f "$BOT_DIR/session/creds.json" ] && done_warn "9. Pairing" "(sesi ada tapi tidak valid/logout — pairing ulang)"
-  if [ -z "$BOT_NUMBER" ] && [ -t 0 ]; then printf '  Nomor Bot (628xxx): '; read -r BOT_NUMBER || true; fi
-  BOT_NUMBER="$(digits "$BOT_NUMBER")"
-  if [ -n "$BOT_NUMBER" ] && [ -t 0 ]; then
-    echo "  Pairing - masukkan kode 8 digit di WA HP..."
-    if (cd "$BOT_DIR" && PAIR_ONLY=1 PAIRING_NUMBER="$BOT_NUMBER" node index.js); then
-      done_ok "9. Pairing"
-      grep -q "^BOT_NUMBER=$BOT_NUMBER" "$BOT_DIR/.env.sena" 2>/dev/null || printf 'BOT_NUMBER=%s\n' "$BOT_NUMBER" >> "$BOT_DIR/.env.sena"
+  BOT_NUMBER="$(normalize_phone "$BOT_NUMBER")"
+  if ! valid_phone "$BOT_NUMBER" && [ -t 0 ]; then BOT_NUMBER="$(prompt_phone 'Nomor Bot (628xxx)')"; fi
+  write_env_sena
+  if valid_phone "$BOT_NUMBER" && [ -t 0 ]; then
+    echo "  Pairing MiMo Agent ke nomor bot $BOT_NUMBER - masukkan kode 8 digit di WA HP..."
+    if (cd "$BOT_DIR" && PAIR_ONLY=1 MIMO_SKIP_WIZARD=1 OWNER_NUMBER="$OWNER_NUMBER" PAIRING_NUMBER="$BOT_NUMBER" BOT_NUMBER="$BOT_NUMBER" node index.js); then
+      done_ok "9. Pairing" "(terhubung ke $BOT_NUMBER)"
+      write_env_sena
     else done_warn "9. Pairing" "(gagal, ulangi: cd $BOT_DIR && node index.js)"; fi
   else done_warn "9. Pairing" "(butuh nomor bot + terminal, atau set BOT_NUMBER lalu jalankan ulang setup.sh)"; fi
 fi
@@ -252,10 +313,11 @@ else spin_stop_ok "10. Jalankan Bot" "(sesi belum ada, pairing dulu)"; fi
 echo
 PM2_NAME="${PM2_NAME:-sena}"
 rainbow "=========================================================="
-rainbow "  SETUP SELESAI"
+rainbow "  MiMo Agent - SETUP SELESAI"
 rainbow "  CPU: [$AFFINITY_LIST] = $AFFINITY_CPUS CPU -> thread $SAFE_THREADS"
 rainbow "  PIDS: $PIDS_CUR / $PIDS_MAX | RAM: ${MEM_GB}G"
-rainbow "  1. Owner : $BOT_DIR/control/settings.js"
+rainbow "  1. Owner : ${OWNER_NUMBER:-belum diisi} ($BOT_DIR/control/settings.js)"
+rainbow "     Bot   : ${BOT_NUMBER:-belum pairing}"
 rainbow "  2. Jalankan : cd $BOT_DIR && node index.js"
 if [ "$SERVICE_MODE" = "systemd" ]; then rainbow "  3. Service : sudo systemctl status sena-bot"; rainbow "  4. Log : sudo journalctl -u sena-bot -f"; else rainbow "  3. Service : pm2 status ($PM2_NAME)"; rainbow "  4. Log : pm2 logs $PM2_NAME"; fi
 rainbow "  5. Cek AI : .sena opencode status (dari WA Owner)"

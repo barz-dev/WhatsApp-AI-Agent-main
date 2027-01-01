@@ -1,7 +1,7 @@
 {
-    "name": "sena",
+    "name": "mimo-agent",
     "version": "0.8.0",
-    "description": "Autonomous WhatsApp AI Agent with a Quad-Engine harness (Nous Research Hermes Agent, Antigravity CLI, OpenCode, FreePi) and dual native MCP (WhatsApp control & Chrome DevTools).",
+    "description": "MiMo Agent - Autonomous WhatsApp AI Agent with a Quad-Engine harness (Nous Research Hermes Agent, Antigravity CLI, OpenCode, FreePi) and dual native MCP (WhatsApp control & Chrome DevTools).",
     "main": "index.js",
     "type": "commonjs",
     "scripts": {
