@@ -1,11 +1,11 @@
 # 09. SETUP OPENCODE ENGINE
 
-Dokumen ini menjelaskan cara menyiapkan **engine OpenCode** pada Sena.
+Dokumen ini menjelaskan cara menyiapkan **engine OpenCode** pada MiMo Agent.
 Engine ini menangani sesi, model, agent, permission, MCP, skills, dan command AI.
 
 > Ringkas: engine `opencode` memakai **server OpenCode yang sudah terpasang** (shared service),
 > tetapi **seluruh konfigurasi engine** (MCP, skills, agent, permission, persona) berasal dari
-> source code Sena dan dibuat otomatis oleh bot. Tidak perlu setup manual di sisi OpenCode.
+> source code MiMo Agent dan dibuat otomatis oleh bot. Tidak perlu setup manual di sisi OpenCode.
 
 ---
 
@@ -15,12 +15,12 @@ Engine ini menangani sesi, model, agent, permission, MCP, skills, dan command AI
 WhatsApp Trigger
    │
    ▼
-plugins/sena/listener.js
-   │  trigger AI (reply / mention / nama sena)
+plugins/mimo/listener.js
+   │  trigger AI (reply / mention / nama mimo)
    ▼
-sena-agent/engine/OpencodeEngine.js
+mimo-agent/engine/OpencodeEngine.js
    │
-   ├─ OpencodeBootstrap  → generate /root/.sena-opencode/.opencode/opencode.jsonc
+   ├─ OpencodeBootstrap  → generate /root/.mimo-opencode/.opencode/opencode.jsonc
    │                        (MCP, skills, instructions, agents, permissions)
    ├─ OpencodeClient     → HTTP Basic auth ke shared service OpenCode
    ├─ OpencodeEvents     → SSE GET /api/event (filter sessionID)
@@ -36,12 +36,12 @@ OpenCode shared server (default: http://127.0.0.1:49374, port dinamis)
 
 | Komponen | Milik |
 |---|---|
-| Engine code (`sena-agent/opencode/*`) | **Repo Sena** |
+| Engine code (`mimo-agent/opencode/*`) | **Repo MiMo Agent** |
 | Project config (MCP/skills/agents/permissions) | **Dibuat dari repo** |
-| MCP `wa_control` & `chrome_devtools` | **Repo Sena** (`mcp/`) |
-| Skills (`autoclip`, `taste-skill`, `template-cloner`) | **Repo Sena** (`skills/`) |
-| Persona (`sena-agent/soul.md`) | **Repo Sena** |
-| Session binding & model pilihan | **Repo Sena** |
+| MCP `wa_control` & `chrome_devtools` | **Repo MiMo Agent** (`mcp/`) |
+| Skills (`autoclip`, `taste-skill`, `template-cloner`) | **Repo MiMo Agent** (`skills/`) |
+| Persona (`mimo-agent/soul.md`) | **Repo MiMo Agent** |
+| Session binding & model pilihan | **Repo MiMo Agent** |
 | Binary + proses OpenCode | Sistem (sesuai desain: server langsung) |
 | Providers/credentials global OpenCode | Shared service (tidak diubah bot) |
 
@@ -52,10 +52,10 @@ dinonaktifkan **hanya untuk lokasi kerja bot** melalui project config.
 
 ## 2. Prasyarat
 
-- Node.js 20+ (dipakai bot) — sudah terpasang untuk Sena.
+- Node.js 20+ (dipakai bot) — sudah terpasang untuk MiMo Agent.
 - OpenCode v2.x (dideteksi/diinstal otomatis oleh `setup.sh`, best-effort).
 - Shared service OpenCode berjalan.
-- Bot Sena berjalan (agar Control API `:5685` hidup untuk MCP `wa_control`).
+- Bot MiMo Agent berjalan (agar Control API `:5685` hidup untuk MCP `wa_control`).
 
 ### Instalasi OpenCode (jika belum)
 
@@ -77,8 +77,8 @@ ke `PATH`.
 ### Quick start VPS baru (dari nol)
 
 ```bash
-git clone https://github.com/glarceny/Sena.git
-cd Sena
+git clone https://github.com/barz-dev/WhatsApp-AI-Agent-main.git
+cd WhatsApp-AI-Agent-main
 bash setup-tutor/setup.sh
 ```
 
@@ -129,8 +129,8 @@ Saat engine `opencode` dipakai pertama kali (atau setiap config berubah), bot ot
 
 1. Membaca password service dari `$HOME/.config/opencode/service.json` (override: `OPENCODE_SERVICE_CONFIG`).
 2. Menemukan URL service via `opencode service status` (binary dicari dinamis; override: `OPENCODE_BIN`).
-3. Menulis `$HOME/.sena-opencode/.opencode/opencode.jsonc` (override: `SENA_OPENCODE_WORKDIR`) dari template repo. Placeholder `{{PYTHON}}`, `{{NODE}}`, `{{CHROME}}`, `{{REPO}}`, dan `{{WORKDIR}}` diisi otomatis sesuai mesin:
-   - `instructions`: `sena-agent/soul.md`
+3. Menulis `$HOME/.mimo-opencode/.opencode/opencode.jsonc` (override: `MIMO_OPENCODE_WORKDIR`) dari template repo. Placeholder `{{PYTHON}}`, `{{NODE}}`, `{{CHROME}}`, `{{REPO}}`, dan `{{WORKDIR}}` diisi otomatis sesuai mesin:
+   - `instructions`: `mimo-agent/soul.md`
    - `skills`: **auto-discovery** — semua folder `skills/*/SKILL.md` di repo
    - `mcp.servers`: **auto-discovery** dari manifest `mcp/servers.json` (mis. `wa_control` + `chrome_devtools`), `rea` disabled
    - `agents`: `wa-owner`, `wa-delegate`, `wa-user` + permission rules
@@ -169,7 +169,7 @@ lokasi bot. Server baru otomatis dimuat setelah reload location.
 Cek hasilnya:
 
 ```bash
-cd "$HOME/.sena-opencode"
+cd "$HOME/.mimo-opencode"
 opencode debug config | grep -A5 '"skills"'
 opencode mcp list
 ```
@@ -177,7 +177,7 @@ opencode mcp list
 ### Lokasi runtime
 
 ```text
-/root/.sena-opencode/
+/root/.mimo-opencode/
 └── .opencode/
     ├── opencode.jsonc            # digenerate otomatis (jangan diedit manual)
     └── providers.runtime.json    # overlay provider dari /mimo opencode addmodel
@@ -186,7 +186,7 @@ opencode mcp list
 Binding sesi:
 
 ```text
-sena-agent/sessions/store/opencode_session_bindings.json
+mimo-agent/sessions/store/opencode_session_bindings.json
 ```
 
 ---
@@ -196,8 +196,8 @@ sena-agent/sessions/store/opencode_session_bindings.json
 Jika ingin memeriksa atau membuat manual:
 
 ```bash
-REPO="${BOT_DIR:-/root/Sena}"   # ganti sesuai lokasi clone
-WORKDIR=/root/.sena-opencode
+REPO="${BOT_DIR:-/root/WhatsApp-AI-Agent-main}"   # ganti sesuai lokasi clone
+WORKDIR=/root/.mimo-opencode
 mkdir -p "$WORKDIR/.opencode"
 sed -e "s|{{REPO}}|$REPO|g" -e "s|{{WORKDIR}}|$WORKDIR|g" \
   "$REPO/setup-tutor/templates/opencode/opencode.jsonc" \
@@ -215,7 +215,7 @@ Yang diharapkan:
 - `rea` → `disabled` (hanya di lokasi bot)
 - Agent `wa-owner`, `wa-delegate`, `wa-user` muncul
 - `skills` berisi 3 path repo
-- `instructions` berisi `sena-agent/soul.md`
+- `instructions` berisi `mimo-agent/soul.md`
 
 ---
 
@@ -275,7 +275,7 @@ Contoh:
 
 **Mekanisme (tidak mengubah config global OpenCode):**
 
-1. Entry ditulis ke `$HOME/.sena-opencode/.opencode/providers.runtime.json`.
+1. Entry ditulis ke `$HOME/.mimo-opencode/.opencode/providers.runtime.json`.
 2. `OpencodeBootstrap` me-merge overlay ke project config `.opencode/opencode.jsonc`
    (`providers.<id>.models.<modelID>.limit.context` & `.limit.output`).
 3. Bot memanggil `POST /api/location/reload` (tanpa restart OpenCode).
@@ -351,16 +351,16 @@ Namespace OpenCode (semua fitur bisa juga dipanggil tanpa namespace):
 | Model baru belum muncul | Registry butuh beberapa detik; `addmodel` sudah polling otomatis. |
 | Final kosong / placeholder hilang | Cek `opencode debug config`; pastikan `soul.md` & agents valid. |
 | Semua trigger gagal setelah reload plugin (`waitForConnected is not a function`) | Router SSE global lama tertinggal. Versi terbaru otomatis membuat ulang router (versioning) + guard; reload plugin sekali lagi bila masih terjadi. |
-| `[SENA ERROR] Step interrupted` saat memakai tool | `POST /api/location/reload` mematikan MCP lokasi (mis. `chrome_devtools`) di tengah turn. Versi terbaru menunda reload selama turn aktif; ulangi permintaan. |
+| `[MIMO ERROR] Step interrupted` saat memakai tool | `POST /api/location/reload` mematikan MCP lokasi (mis. `chrome_devtools`) di tengah turn. Versi terbaru menunda reload selama turn aktif; ulangi permintaan. |
 | Sesi terus membuat ID baru | Cek `opencode_session_bindings.json` dan `GET /api/session/{id}`. |
-| Bot tidak merespons | Pastikan `sena-agent/config/settings.json` → `enabled: true` dan OpenCode service aktif. |
+| Bot tidak merespons | Pastikan `mimo-agent/config/settings.json` → `enabled: true` dan OpenCode service aktif. |
 
 Log:
 
 ```bash
-journalctl -u sena-bot.service -f
+journalctl -u mimo-bot.service -f
 opencode service status
-opencode debug config     # di /root/.sena-opencode
+opencode debug config     # di /root/.mimo-opencode
 ```
 
 ---
@@ -369,7 +369,7 @@ opencode debug config     # di /root/.sena-opencode
 
 1. `opencode --version` → v2.x.
 2. `opencode service status` → URL aktif.
-3. `cd /root/.sena-opencode && opencode mcp list` → wa_control/chrome connected, rea disabled.
+3. `cd /root/.mimo-opencode && opencode mcp list` → wa_control/chrome connected, rea disabled.
 4. `opencode debug agents` → wa-owner/wa-delegate/wa-user.
 5. `/mimo opencode status` → ONLINE, model default gratis.
 7. Kirim pesan biasa → placeholder berubah menjadi jawaban.
@@ -380,10 +380,10 @@ opencode debug config     # di /root/.sena-opencode
 
 ## 10. Reset / Uninstall
 
-Config engine OpenCode berada di `$HOME/.sena-opencode`. Menghapus folder itu hanya menghapus
+Config engine OpenCode berada di `$HOME/.mimo-opencode`. Menghapus folder itu hanya menghapus
 project config dan overlay provider milik bot; config global OpenCode tidak berubah.
 
 ```bash
-rm -rf "$HOME/.sena-opencode"
+rm -rf "$HOME/.mimo-opencode"
 # bot akan membuat ulang config saat pesan berikutnya diproses
 ```

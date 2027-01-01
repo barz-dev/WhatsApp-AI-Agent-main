@@ -9,7 +9,7 @@ Dokumen ini berisi panduan pemeliharaan operasional, pemantauan log sistem, peri
 ### A. Memantau Log OpenCode (Backend AI)
 ```bash
 opencode service status
-journalctl -u sena-bot -f --no-pager
+journalctl -u mimo-bot -f --no-pager
 ```
 Log bot menampilkan inisialisasi engine, pemanggilan MCP tools oleh agent, durasi inferensi, dan error SSE/sesi.
 
@@ -25,7 +25,7 @@ tail -f output.log
 
 ---
 
-## 2. Perintah Administrasi Sena di Chat WhatsApp
+## 2. Perintah Administrasi MiMo Agent di Chat WhatsApp
 
 Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsApp (baik di DM maupun di grup):
 
@@ -106,7 +106,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Protokol FastMCP baru (`2026-07-28`) belum diset pada config project.
 - **Solusi**: Template repo sudah memuat `"protocol": "2026-07-28"`. Pastikan config terbaru:
   ```bash
-  cd /root/.sena-opencode
+  cd /root/.mimo-opencode
   grep -n 'protocol' .opencode/opencode.jsonc
   opencode mcp list
   ```
@@ -115,7 +115,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Config project belum termuat / dibaca dari lokasi lain.
 - **Solusi**:
   ```bash
-  cd /root/.sena-opencode
+  cd /root/.mimo-opencode
   opencode debug config | head -40
   opencode mcp list
   ```
@@ -125,7 +125,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Penyebab**: Registry model butuh beberapa detik untuk refresh.
 - **Solusi**: Command sudah polling otomatis. Jika masih belum, cek:
   ```bash
-  cd /root/.sena-opencode
+  cd /root/.mimo-opencode
   cat .opencode/providers.runtime.json
   grep -n testdummy .opencode/opencode.jsonc
   ```
@@ -133,11 +133,11 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 
 ### Kendala 6: Sesi OpenCode terus membuat ID baru
 - **Penyebab**: Binding hilang/terhapus atau sesi server 404.
-- **Solusi**: Cek `sena-agent/sessions/store/opencode_session_bindings.json`; gunakan `/mimo opencode sessions` dan `/mimo opencode reset` bila perlu.
+- **Solusi**: Cek `mimo-agent/sessions/store/opencode_session_bindings.json`; gunakan `/mimo opencode sessions` dan `/mimo opencode reset` bila perlu.
 
 ### Kendala 7: Placeholder hilang tanpa jawaban
 - **Penyebab**: Turn memang tidak menghasilkan teks (mis. hanya tool tanpa balasan) atau config project invalid.
-- **Solusi**: Cek `opencode debug config`, pastikan `soul.md`/agents valid; lihat log `journalctl -u sena-bot.service -f`.
+- **Solusi**: Cek `opencode debug config`, pastikan `soul.md`/agents valid; lihat log `journalctl -u mimo-bot.service -f`.
 
 ---
 
@@ -151,27 +151,27 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
   - 401: sesi dipindah ke `session_loggedout_<timestamp>` lalu proses keluar, sehingga start berikutnya meminta pairing.
 - **Cek**:
   ```bash
-  systemctl is-active sena-bot
-  journalctl -u sena-bot -n 120 --no-pager | grep -E 'BERHASIL TERHUBUNG|Koneksi terputus|WATCHDOG|BAILEYS PATCH|logged out'
+  systemctl is-active mimo-bot
+  journalctl -u mimo-bot -n 120 --no-pager | grep -E 'BERHASIL TERHUBUNG|Koneksi terputus|WATCHDOG|BAILEYS PATCH|logged out'
   ```
 - Jika muncul `PAIRING CODE`, masukkan kode di WhatsApp nomor bot. Jika tidak, restart service:
   ```bash
-  systemctl restart sena-bot
+  systemctl restart mimo-bot
   # atau pm2 (container):
-  pm2 restart sena
+  pm2 restart mimo
   ```
 
 ### Koneksi 2: Pesan “Anda mengirim/menerima pesan di edit” berulang
 - **Penyebab**: `WhatsAppStreamWriter` mengirim edit legacy (`protocolMessage`) padahal client WhatsApp modern memakai envelope `secretEncryptedMessage`/`MESSAGE_EDIT`.
 - **Perbaikan**:
-  - `sena-agent/streaming/SecretEdit.js` mengenkripsi edit dengan `messageSecret` asli (HKDF + AES-GCM);
+  - `mimo-agent/streaming/SecretEdit.js` mengenkripsi edit dengan `messageSecret` asli (HKDF + AES-GCM);
   - placeholder dikirim raw dengan `messageContextInfo.messageSecret`;
   - tanpa cap edit / throttle global; cadence asli 1,5 dtk minimum dan flush 2,2 dtk;
   - jika secret edit gagal, circuit breaker mematikan edit dan final dikirim sebagai pesan baru;
   - timeout turn default `0` = tanpa batas (OpenCode).
 - **Cek log**:
   ```bash
-  journalctl -u sena-bot -n 200 --no-pager | grep -E 'STREAM WRITER|failed to decrypt secretEncryptedMessage'
+  journalctl -u mimo-bot -n 200 --no-pager | grep -E 'STREAM WRITER|failed to decrypt secretEncryptedMessage'
   ```
   `failed to decrypt ... MESSAGE_EDIT` dari edit bot sendiri seharusnya tidak muncul lagi setelah patch ini.
 
@@ -181,7 +181,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 - **Perbaikan**: `lib/identity.js` me-resolve `session/lid-mapping-<lid>_reverse.json` sebelum menentukan creator; `index.js` memakainya.
 - **Cek cepat**:
   ```bash
-  journalctl -u sena-bot -n 200 --no-pager | grep -aE "BERHASIL TERHUBUNG|PLUGIN AUTO-LOAD|Error"
+  journalctl -u mimo-bot -n 200 --no-pager | grep -aE "BERHASIL TERHUBUNG|PLUGIN AUTO-LOAD|Error"
   ```
   Jika tidak ada error dan pesan masuk ke cache (`wa_message_recent`) tetapi tidak ada balasan, periksa mode bot.
 - **Solusi**: kirim `.public` dari nomor Owner, atau restart service (mode kembali public).

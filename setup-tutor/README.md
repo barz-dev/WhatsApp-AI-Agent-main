@@ -19,7 +19,7 @@ Dokumentasi resmi untuk mendirikan dan mengonfigurasi **MiMo Agent**: bot WhatsA
 - [SOUL.md](SOUL.md) dan [READY_TO_USE_SOUL.md](READY_TO_USE_SOUL.md): persona sistem siap pakai.
 - [setup.sh](setup.sh): installer otomatis (dependensi OS, Node, Chrome, MCP, OpenCode, lalu service bot via systemd atau pm2 di container).
 - [templates/opencode/opencode.jsonc](templates/opencode/opencode.jsonc): template project config OpenCode + permission agent.
-- [templates/sena-bot.service](templates/sena-bot.service): unit systemd untuk bot WhatsApp.
+- [templates/mimo-bot.service](templates/mimo-bot.service): unit systemd untuk bot WhatsApp.
 
 ## Prasyarat Singkat
 
