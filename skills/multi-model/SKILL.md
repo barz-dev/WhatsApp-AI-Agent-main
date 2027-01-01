@@ -17,14 +17,14 @@ model yang sudah terpasang bisa dipakai dari chat WhatsApp tanpa ubah kode.
 
 | Perintah | Fungsi |
 | :--- | :--- |
-| `.sena opencode models` | Lihat semua model yang terpasang |
-| `.sena opencode models free` | Filter model gratis saja |
-| `.sena opencode model <nomor\|provider/model>` | Ganti model untuk chat ini |
-| `.sena opencode variant <nama\|default>` | Pilih variant (mis. high/low reasoning) |
-| `.sena opencode agents` | Lihat daftar agent yang tersedia |
-| `.sena opencode status` | Cek model & konfigurasi aktif |
+| `.mimo opencode models` | Lihat semua model yang terpasang |
+| `.mimo opencode models free` | Filter model gratis saja |
+| `.mimo opencode model <nomor\|provider/model>` | Ganti model untuk chat ini |
+| `.mimo opencode variant <nama\|default>` | Pilih variant (mis. high/low reasoning) |
+| `.mimo opencode agents` | Lihat daftar agent yang tersedia |
+| `.mimo opencode status` | Cek model & konfigurasi aktif |
 
-Contoh: `.sena opencode model anthropic/claude-sonnet-4` atau `.sena opencode model 3`.
+Contoh: `.mimo opencode model anthropic/claude-sonnet-4` atau `.mimo opencode model 3`.
 
 ## Kapan Pakai Model Apa (rule of thumb)
 
@@ -40,14 +40,14 @@ Contoh: `.sena opencode model anthropic/claude-sonnet-4` atau `.sena opencode mo
 
 1. Di server: `opencode auth login` lalu pilih provider (Anthropic, OpenAI, Google, dll)
    dan tempel API key.
-2. Cek lagi `.sena opencode models` - model baru otomatis terdeteksi.
+2. Cek lagi `.mimo opencode models` - model baru otomatis terdeteksi.
 3. Untuk endpoint custom (OpenAI-compatible), pakai wizard
-   `.sena opencode addmodel` (provider, nama, baseURL, apiKey, modelID, ctx, max).
+   `.mimo opencode addmodel` (provider, nama, baseURL, apiKey, modelID, ctx, max).
 
 ## Catatan
 
 - Ganti model bersifat **per chat** - chat lain tetap pakai model default.
 - API key JANGAN ditaruh di chat atau file repo; hanya lewat `opencode auth login`
   atau `models.json` di server.
-- Kalau model error di tengah tugas, kembalikan ke default: `.sena opencode model default`
+- Kalau model error di tengah tugas, kembalikan ke default: `.mimo opencode model default`
   (atau pilih ulang nomornya).

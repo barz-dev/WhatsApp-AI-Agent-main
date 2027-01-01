@@ -41,8 +41,8 @@ module.exports = {
             return {
                 header: "",
                 title: label,
-                description: cat === 'sena' ? 'Panduan lengkap perintah MiMo Agent Quad-Engine' : `Lihat daftar fitur ${cat}`,
-                id: cat === 'sena' ? `${prefix}sena help` : `${prefix}menu ${cat}`
+                description: cat === 'mimo' ? 'Panduan lengkap perintah MiMo Agent Quad-Engine' : `Lihat daftar fitur ${cat}`,
+                id: cat === 'mimo' ? `${prefix}mimo help` : `${prefix}menu ${cat}`
             };
         });
 
@@ -63,10 +63,10 @@ module.exports = {
             }
         }
 
-        if (selectedCat === 'sena') {
+        if (selectedCat === 'mimo') {
             const senaPlugin = require('../sena/sena');
             if (senaPlugin && typeof senaPlugin.run === 'function') {
-                return senaPlugin.run({ ...context, command: 'sena', args: ['help'] });
+                return senaPlugin.run({ ...context, command: 'mimo', args: ['help'] });
             }
         }
 

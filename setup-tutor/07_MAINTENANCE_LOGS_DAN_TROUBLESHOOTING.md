@@ -29,24 +29,24 @@ tail -f output.log
 
 Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsApp (baik di DM maupun di grup):
 
-- `.sena on`: Mengaktifkan respons agent Sena.
-- `.sena off`: Menonaktifkan sementara agent Sena (bot Baileys tetap aktif, tetapi Sena tidak merespons chat).
-- `.sena status`: Menampilkan status kesehatan engine aktif, model, dan konfigurasi saat ini.
-- `.sena skills`: Menampilkan daftar seluruh *skills* independen di folder `skills/` (`skills/skills.md`, berlaku untuk engine OpenCode).
-- `.sena kill`: Membatalkan / menghentikan turn streaming yang sedang berjalan di chat saat ini.
-- `.sena kill all`: Membatalkan seluruh streaming aktif di semua chat sekaligus.
-- `.sena models`: Melihat daftar model OpenCode yang tersedia beserta nomor urut, variant, dan batas konteksnya.
-- `.sena model <nomor|provider/model#variant>`: Mengganti model aktif secara instan dan menerapkannya ke sesi chat ini.
-- `.sena variant [nama|nomor|default]`: Melihat atau memilih reasoning variant untuk model aktif.
-- `.sena addmodel`: Menambah model baru via Wizard 7 langkah atau inline `.sena addmodel <provider> <name> <baseURL> <apiKey> <modelId> [ctx] [max]`.
-- `.sena editmodel <provider/model> <field> <nilai>`: Mengubah metadata provider overlay (`name`, `baseurl`, `apikey`, `ctx`, `max`).
-- `.sena delmodel <provider/model>`: Menghapus model dari overlay.
-- `.sena newsession` / `.sena reset`: Mereset binding sesi OpenCode untuk chat saat ini agar percakapan dimulai dari awal.
-- `.sena sessions` / `.sena resume [nomor|session_id]`: Melihat atau memulihkan sesi OpenCode.
-- `.sena agents`: Melihat agent `wa-owner`, `wa-delegate`, `wa-user`.
-- `.sena providers` / `.sena server`: Melihat provider dan status shared service OpenCode.
-- `.sena mcp` / `.sena tools`: Melihat MCP server dan ringkasan config.
-- `.sena help`: Daftar lengkap perintah.
+- `.mimo on`: Mengaktifkan respons MiMo Agent.
+- `.mimo off`: Menonaktifkan sementara MiMo Agent (bot Baileys tetap aktif, tetapi MiMo Agent tidak merespons chat).
+- `.mimo status`: Menampilkan status kesehatan engine aktif, model, dan konfigurasi saat ini.
+- `.mimo skills`: Menampilkan daftar seluruh *skills* independen di folder `skills/` (`skills/skills.md`, berlaku untuk engine OpenCode).
+- `.mimo kill`: Membatalkan / menghentikan turn streaming yang sedang berjalan di chat saat ini.
+- `.mimo kill all`: Membatalkan seluruh streaming aktif di semua chat sekaligus.
+- `.mimo models`: Melihat daftar model OpenCode yang tersedia beserta nomor urut, variant, dan batas konteksnya.
+- `.mimo model <nomor|provider/model#variant>`: Mengganti model aktif secara instan dan menerapkannya ke sesi chat ini.
+- `.mimo variant [nama|nomor|default]`: Melihat atau memilih reasoning variant untuk model aktif.
+- `.mimo addmodel`: Menambah model baru via Wizard 7 langkah atau inline `.mimo addmodel <provider> <name> <baseURL> <apiKey> <modelId> [ctx] [max]`.
+- `.mimo editmodel <provider/model> <field> <nilai>`: Mengubah metadata provider overlay (`name`, `baseurl`, `apikey`, `ctx`, `max`).
+- `.mimo delmodel <provider/model>`: Menghapus model dari overlay.
+- `.mimo newsession` / `.mimo reset`: Mereset binding sesi OpenCode untuk chat saat ini agar percakapan dimulai dari awal.
+- `.mimo sessions` / `.mimo resume [nomor|session_id]`: Melihat atau memulihkan sesi OpenCode.
+- `.mimo agents`: Melihat agent `wa-owner`, `wa-delegate`, `wa-user`.
+- `.mimo providers` / `.mimo server`: Melihat provider dan status shared service OpenCode.
+- `.mimo mcp` / `.mimo tools`: Melihat MCP server dan ringkasan config.
+- `.mimo help`: Daftar lengkap perintah.
 - `.ban` / `.unban` / `.listban`: Mem-ban atau membuka ban pengguna dari bot (Owner-only).
 - `.mute` / `.unmute` / `.listmute`: Mem-mute anggota di grup agar setiap pesannya otomatis dihapus (wajib bot Admin).
 
@@ -56,7 +56,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 
 ### Kendala 1: Status Pesan Berhenti Mengedit atau Tertinggal "Sedang Berpikir"
 - **Penyebab**: Batasan frekuensi edit pesan dari server WhatsApp Meta (`rate-overlimit`) atau koneksi soket sempat reconnect.
-- **Solusi**: Sistem sudah dilengkapi fallback retry dan jeda aman (debounce 1200ms). Timeout turn sudah ditingkatkan menjadi 8 menit. Jika turn terasa macet, ketik `.sena kill` di chat.
+- **Solusi**: Sistem sudah dilengkapi fallback retry dan jeda aman (debounce 1200ms). Timeout turn sudah ditingkatkan menjadi 8 menit. Jika turn terasa macet, ketik `.mimo kill` di chat.
 
 ### Kendala 2: Error "OpenCode service tidak terhubung"
 - **Penyebab**: Shared service OpenCode mati atau sedang restart.
@@ -85,7 +85,7 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
 
 ## Troubleshooting Engine OpenCode
 
-### Kendala 1: `/sena opencode status` → OFFLINE
+### Kendala 1: `/mimo opencode status` → OFFLINE
 - **Penyebab**: Shared service OpenCode tidak berjalan / URL berubah.
 - **Solusi**:
   ```bash
@@ -129,11 +129,11 @@ Sebagai Owner (barz), Anda dapat mengirimkan perintah kontrol langsung di WhatsA
   cat .opencode/providers.runtime.json
   grep -n testdummy .opencode/opencode.jsonc
   ```
-  Lalu jalankan `/sena opencode providers`.
+  Lalu jalankan `/mimo opencode providers`.
 
 ### Kendala 6: Sesi OpenCode terus membuat ID baru
 - **Penyebab**: Binding hilang/terhapus atau sesi server 404.
-- **Solusi**: Cek `sena-agent/sessions/store/opencode_session_bindings.json`; gunakan `/sena opencode sessions` dan `/sena opencode reset` bila perlu.
+- **Solusi**: Cek `sena-agent/sessions/store/opencode_session_bindings.json`; gunakan `/mimo opencode sessions` dan `/mimo opencode reset` bila perlu.
 
 ### Kendala 7: Placeholder hilang tanpa jawaban
 - **Penyebab**: Turn memang tidak menghasilkan teks (mis. hanya tool tanpa balasan) atau config project invalid.

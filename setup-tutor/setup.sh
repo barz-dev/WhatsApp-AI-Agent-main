@@ -320,6 +320,6 @@ rainbow "  1. Owner : ${OWNER_NUMBER:-belum diisi} ($BOT_DIR/control/settings.js
 rainbow "     Bot   : ${BOT_NUMBER:-belum pairing}"
 rainbow "  2. Jalankan : cd $BOT_DIR && node index.js"
 if [ "$SERVICE_MODE" = "systemd" ]; then rainbow "  3. Service : sudo systemctl status sena-bot"; rainbow "  4. Log : sudo journalctl -u sena-bot -f"; else rainbow "  3. Service : pm2 status ($PM2_NAME)"; rainbow "  4. Log : pm2 logs $PM2_NAME"; fi
-rainbow "  5. Cek AI : .sena opencode status (dari WA Owner)"
+rainbow "  5. Cek AI : .mimo opencode status (dari WA Owner)"
 rainbow "  Log detail kalo gagal: /tmp/sena_*.log"
 rainbow "=========================================================="

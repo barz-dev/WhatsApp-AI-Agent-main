@@ -153,29 +153,29 @@ Owner-only commands (also usable in groups where the Owner is present):
 ### Global
 | Command | Description |
 | :--- | :--- |
-| `.sena on` / `.sena off` | Enables or pauses Sena AI agent responses. |
-| `.sena setresponse [own\|all]` | Restricts responses to Owner only or allows all users. |
-| `.sena status` | Shows OpenCode server status, model, agents, MCP, SSE, bindings. |
-| `.sena skills` | Lists all independent bot skills in `skills/`. |
-| `.sena help` | Displays the complete command reference. |
+| `.mimo on` / `.mimo off` | Enables or pauses MiMo Agent responses. |
+| `.mimo setresponse [own\|all]` | Restricts responses to Owner only or allows all users. |
+| `.mimo status` | Shows OpenCode server status, model, agents, MCP, SSE, bindings. |
+| `.mimo skills` | Lists all independent bot skills in `skills/`. |
+| `.mimo help` | Displays the complete command reference. |
 
 ### OpenCode
 | Command | Description |
 | :--- | :--- |
-| `.sena opencode status` | Server status, active/default model, agents, MCP, SSE, bindings. |
-| `.sena opencode models [free]` | Lists models (free `opencode/*` first). |
-| `.sena opencode model [num\|provider/model#variant]` | Shows or switches the active model. |
-| `.sena opencode variant [nama\|nomor\|default]` | Lists/sets the model's reasoning variant. |
-| `.sena opencode agents` | Lists `wa-owner`, `wa-delegate`, `wa-user`. |
-| `.sena opencode sessions` / `resume [num\|id]` | Lists/rebinds per-chat sessions. |
-| `.sena opencode new` / `reset` | Removes the chat binding; next message creates a fresh session. |
-| `.sena opencode kill [all]` | Interrupts active turns via API. |
-| `.sena opencode mcp` / `tools` | Shows MCP servers and project config/skills summary. |
-| `.sena opencode providers` / `server` | Lists providers and shared-service URL/status. |
-| `.sena opencode addmodel [...]` | 7-step wizard or inline provider/model registration. |
-| `.sena opencode editmodel` / `delmodel` | Edits/removes custom provider models. |
+| `.mimo opencode status` | Server status, active/default model, agents, MCP, SSE, bindings. |
+| `.mimo opencode models [free]` | Lists models (free `opencode/*` first). |
+| `.mimo opencode model [num\|provider/model#variant]` | Shows or switches the active model. |
+| `.mimo opencode variant [nama\|nomor\|default]` | Lists/sets the model's reasoning variant. |
+| `.mimo opencode agents` | Lists `wa-owner`, `wa-delegate`, `wa-user`. |
+| `.mimo opencode sessions` / `resume [num\|id]` | Lists/rebinds per-chat sessions. |
+| `.mimo opencode new` / `reset` | Removes the chat binding; next message creates a fresh session. |
+| `.mimo opencode kill [all]` | Interrupts active turns via API. |
+| `.mimo opencode mcp` / `tools` | Shows MCP servers and project config/skills summary. |
+| `.mimo opencode providers` / `server` | Lists providers and shared-service URL/status. |
+| `.mimo opencode addmodel [...]` | 7-step wizard or inline provider/model registration. |
+| `.mimo opencode editmodel` / `delmodel` | Edits/removes custom provider models. |
 
-Every OpenCode subcommand also works without the namespace, e.g. `.sena models`, `.sena kill all`, `.sena agents`.
+Every OpenCode subcommand also works without the namespace, e.g. `.mimo models`, `.mimo kill all`, `.mimo agents`.
 
 ### Moderation
 | Command | Description |

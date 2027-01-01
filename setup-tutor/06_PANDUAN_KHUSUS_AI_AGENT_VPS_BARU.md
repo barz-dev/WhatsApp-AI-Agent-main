@@ -87,11 +87,11 @@ Kirim pesan WhatsApp:
 ## 3. Verifikasi OpenCode di WhatsApp (Owner)
 
 ```text
-/sena opencode status
-/sena opencode models
-/sena opencode model <nomor|provider/model#variant>
-/sena opencode agents
-/sena opencode mcp
+/mimo opencode status
+/mimo opencode models
+/mimo opencode model <nomor|provider/model#variant>
+/mimo opencode agents
+/mimo opencode mcp
 ```
 
 Yang diharapkan: server ONLINE, model default gratis (`opencode/*`), agent `wa-owner` aktif, lalu kirim pesan biasa untuk memastikan placeholder berubah menjadi jawaban. Detail lengkap: [09_SETUP_OPENCODE_ENGINE.md](09_SETUP_OPENCODE_ENGINE.md).
@@ -100,5 +100,5 @@ Yang diharapkan: server ONLINE, model default gratis (`opencode/*`), agent `wa-o
 
 ## 4. Opsional: AutoClip MCP & Skills
 
-- Skills independen tersimpan di `skills/` (`skills/skills.md`, `skills/autoclip/`, `skills/template-cloner/`, `skills/taste-skill/`) dan dipakai engine OpenCode (cek via `/sena skills`).
+- Skills independen tersimpan di `skills/` (`skills/skills.md`, `skills/autoclip/`, `skills/template-cloner/`, `skills/taste-skill/`) dan dipakai engine OpenCode (cek via `/mimo skills`).
 - AutoClip (video clipping) memakai `/root/venv-autoclip` + `autoclip-mcp`; entry MCP-nya bisa ditambahkan ke `mcp/servers.json` bila ingin dipakai.

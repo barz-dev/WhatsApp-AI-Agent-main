@@ -93,8 +93,8 @@ bash setup-tutor/setup.sh
 Setelah bot pairing, aktifkan engine:
 
 ```text
-/sena engine opencode
-/sena opencode status
+/mimo engine opencode
+/mimo opencode status
 ```
 
 > Jika mesin tidak mengizinkan instalasi otomatis (offline/restricted), instal manual dengan
@@ -116,7 +116,7 @@ mengarahkan skills: bot menulis project config sendiri dan me-reload location Op
 Cek kesiapan kapan saja:
 
 ```text
-/sena opencode status
+/mimo opencode status
 ```
 
 Kartu status menampilkan `Binary`, `Python MCP`, `Chrome`, `Skills`, `MCP Servers`, dan `Agents`.
@@ -180,7 +180,7 @@ opencode mcp list
 /root/.sena-opencode/
 └── .opencode/
     ├── opencode.jsonc            # digenerate otomatis (jangan diedit manual)
-    └── providers.runtime.json    # overlay provider dari /sena opencode addmodel
+    └── providers.runtime.json    # overlay provider dari /mimo opencode addmodel
 ```
 
 Binding sesi:
@@ -231,15 +231,15 @@ Saat pertama dipakai:
 Perintah:
 
 ```text
-/sena opencode model            # tampilkan model aktif + default + daftar
-/sena opencode models           # daftar lengkap (gratis dikelompokkan lebih dulu)
-/sena opencode models free      # hanya model gratis OpenCode
-/sena opencode model <nomor>    # pilih berdasarkan nomor
-/sena opencode model provider/model#variant
-/sena opencode variant                    # lihat variant model aktif + yang sedang dipakai
-/sena opencode variant high               # pakai variant reasoning "high" (sesuai katalog model)
-/sena opencode variant 2                  # pakai variant nomor 2 dari daftar
-/sena opencode variant default            # hapus pilihan variant (default model)
+/mimo opencode model            # tampilkan model aktif + default + daftar
+/mimo opencode models           # daftar lengkap (gratis dikelompokkan lebih dulu)
+/mimo opencode models free      # hanya model gratis OpenCode
+/mimo opencode model <nomor>    # pilih berdasarkan nomor
+/mimo opencode model provider/model#variant
+/mimo opencode variant                    # lihat variant model aktif + yang sedang dipakai
+/mimo opencode variant high               # pakai variant reasoning "high" (sesuai katalog model)
+/mimo opencode variant 2                  # pakai variant nomor 2 dari daftar
+/mimo opencode variant default            # hapus pilihan variant (default model)
 ```
 
 Daftar model menampilkan penanda `[DEFAULT]` / `[AKTIF]`, label `[GRATIS]`, ID
@@ -248,7 +248,7 @@ Daftar model menampilkan penanda `[DEFAULT]` / `[AKTIF]`, label `[GRATIS]`, ID
 ### Menambah model kustom (wizard 7 langkah)
 
 ```text
-/sena opencode addmodel
+/mimo opencode addmodel
 ```
 
 Wizard menanyakan berurutan:
@@ -264,13 +264,13 @@ Wizard menanyakan berurutan:
 Format inline:
 
 ```text
-/sena opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [context] [maxOutput]
+/mimo opencode addmodel <provider> <nama> <baseURL> <apiKey|-> <modelID> [context] [maxOutput]
 ```
 
 Contoh:
 
 ```text
-/sena opencode addmodel 9router "DeepSeek V4 Flash" https://9router.stenly.id/v1 APIKEY deepseek-v4.1-flash 200000 8192
+/mimo opencode addmodel 9router "DeepSeek V4 Flash" https://9router.stenly.id/v1 APIKEY deepseek-v4.1-flash 200000 8192
 ```
 
 **Mekanisme (tidak mengubah config global OpenCode):**
@@ -285,8 +285,8 @@ Contoh:
 Edit/hapus:
 
 ```text
-/sena opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
-/sena opencode delmodel <provider/model>
+/mimo opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
+/mimo opencode delmodel <provider/model>
 ```
 
 > Model gratis `opencode/*` memakai `apiKey: public` sehingga tidak butuh kredensial.
@@ -315,27 +315,27 @@ Owner-only tetap ditolak walau MCP dipanggil.
 Global:
 
 ```text
-/sena on | off | setresponse | status | skills | help
+/mimo on | off | setresponse | status | skills | help
 ```
 
 Namespace OpenCode (semua fitur bisa juga dipanggil tanpa namespace):
 
 ```text
-/sena opencode status
-/sena opencode models | model [nomor|provider/model#variant]
-/sena opencode variant [nama|nomor|default]
-/sena opencode agents
-/sena opencode sessions
-/sena opencode resume [nomor|session_id]
-/sena opencode new | reset
-/sena opencode kill [all]
-/sena opencode mcp | tools
-/sena opencode providers
-/sena opencode server
-/sena opencode addmodel          # wizard 7 langkah
-/sena opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
-/sena opencode delmodel <provider/model>
-/sena opencode help
+/mimo opencode status
+/mimo opencode models | model [nomor|provider/model#variant]
+/mimo opencode variant [nama|nomor|default]
+/mimo opencode agents
+/mimo opencode sessions
+/mimo opencode resume [nomor|session_id]
+/mimo opencode new | reset
+/mimo opencode kill [all]
+/mimo opencode mcp | tools
+/mimo opencode providers
+/mimo opencode server
+/mimo opencode addmodel          # wizard 7 langkah
+/mimo opencode editmodel <provider/model> <baseurl|apikey|name|ctx|max> <nilai>
+/mimo opencode delmodel <provider/model>
+/mimo opencode help
 ```
 
 ---
@@ -371,10 +371,10 @@ opencode debug config     # di /root/.sena-opencode
 2. `opencode service status` → URL aktif.
 3. `cd /root/.sena-opencode && opencode mcp list` → wa_control/chrome connected, rea disabled.
 4. `opencode debug agents` → wa-owner/wa-delegate/wa-user.
-5. `/sena opencode status` → ONLINE, model default gratis.
+5. `/mimo opencode status` → ONLINE, model default gratis.
 7. Kirim pesan biasa → placeholder berubah menjadi jawaban.
 8. Kirim perintah yang memicu tool (mis. daftar grup) → tool berjalan & jawaban muncul.
-9. `/sena opencode kill` saat turn berjalan → guardrail.
+9. `/mimo opencode kill` saat turn berjalan → guardrail.
 
 ---
 
