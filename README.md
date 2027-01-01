@@ -1,3 +1,4 @@
+```markdown
 # MiMo Agent (v0.8.0) — OpenCode Edition
 
 Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi-Device socket, running on the **OpenCode engine harness** with dual native Model Context Protocol (MCP) servers (`wa_control` + `chrome_devtools`, 99 tools).
@@ -7,6 +8,7 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 [![Engine](https://img.shields.io/badge/Engine-OpenCode-purple.svg)](https://opencode.ai)
 [![MCP Protocol](https://img.shields.io/badge/MCP-Dual%20Server%20(99%20Tools)-orange.svg)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![M8ven Terverifikasi](https://m8ven.ai/badge/mcp/barz-dev-whatsapp-ai-agent-main-js4v74?variant=verified&v=eacd4fcc7abf75342d8937fc9e8a0c5a)](https://m8ven.ai/mcp/barz-dev-whatsapp-ai-agent-main-js4v74?s=readme)
 
 ---
 
@@ -52,130 +54,143 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 
 ---
 
-## Core Capabilities
+Core Capabilities
 
-### 1. Dual Native MCP Servers (99 Tools)
+1. Dual Native MCP Servers (99 Tools)
 
-#### A. WhatsApp Control MCP (`wa_control` — 66 tools)
-- **Messaging, mentions & media**: `wa_send_message` (real `mentions` ping and `reply_to` quoted replies), `wa_send_carousel` (2–10 image cards, automatic fallback), `wa_location_get`, `wa_send_file`, `wa_send_document`, `wa_send_image`, `wa_send_video`, `wa_send_voice` (auto PTT), `wa_send_sticker`.
-- **Contact & group management**: `wa_contact_search`, `wa_group_tagall`, `wa_group_list`, `wa_group_info`, `wa_group_members`, `wa_group_setting`, `wa_group_members_action`, `wa_group_rename`, `wa_group_description`, group photo get/set/remove, `wa_group_schedule`, `wa_group_invite`, `wa_group_join`, `wa_group_leave`.
-- **Group delegate & autonomous scheduler**: `wa_delegate_grant/revoke/list` (Owner-only "Tangan Kanan"), `wa_task_schedule/list/cancel/run_now` (persistent WIB scheduler for reminders, scheduled group open/close, and Owner-only autonomous `agent_task`).
-- **Sticker library & reactions**: `wa_sticker_save/list/send/delete`, `wa_react`, `wa_sticker_react` (sticker annotation).
-- **Moderation**: `wa_ban_user`, `wa_unban_user`, `wa_banned_list`, `wa_mute_user`, `wa_unmute_user`, `wa_muted_list`.
-- **History, anti-forward & media store**: `wa_message_recent`, `wa_message_search`, `wa_message_thread`, `wa_message_delete_own`, `wa_antiforward_status`, `wa_antiforward_exempt`, `wa_media_save/list/get/delete`.
+A. WhatsApp Control MCP (wa_control — 66 tools)
 
-#### B. Chrome DevTools MCP (`chrome_devtools` — 33 tools)
-Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pages`, `take_snapshot` (a11y tree), `take_screenshot`, `wait_for`, `click`, `fill`, `fill_form`, `type_text`, `press_key`, `evaluate_script`, `list_console_messages`, `list_network_requests`, `lighthouse_audit`.
+· Messaging, mentions & media: wa_send_message (real mentions ping and reply_to quoted replies), wa_send_carousel (2–10 image cards, automatic fallback), wa_location_get, wa_send_file, wa_send_document, wa_send_image, wa_send_video, wa_send_voice (auto PTT), wa_send_sticker.
+· Contact & group management: wa_contact_search, wa_group_tagall, wa_group_list, wa_group_info, wa_group_members, wa_group_setting, wa_group_members_action, wa_group_rename, wa_group_description, group photo get/set/remove, wa_group_schedule, wa_group_invite, wa_group_join, wa_group_leave.
+· Group delegate & autonomous scheduler: wa_delegate_grant/revoke/list (Owner-only "Tangan Kanan"), wa_task_schedule/list/cancel/run_now (persistent WIB scheduler for reminders, scheduled group open/close, and Owner-only autonomous agent_task).
+· Sticker library & reactions: wa_sticker_save/list/send/delete, wa_react, wa_sticker_react (sticker annotation).
+· Moderation: wa_ban_user, wa_unban_user, wa_banned_list, wa_mute_user, wa_unmute_user, wa_muted_list.
+· History, anti-forward & media store: wa_message_recent, wa_message_search, wa_message_thread, wa_message_delete_own, wa_antiforward_status, wa_antiforward_exempt, wa_media_save/list/get/delete.
 
-### 2. OpenCode Orchestration
-- **`OpencodeEngine.js`**: connects to the installed OpenCode shared service via HTTP Basic auth + SSE `/api/event`. Project config, MCP (`wa_control`, `chrome_devtools`), repo skills, agents (`wa-owner` / `wa-delegate` / `wa-user`), permission guardrails, dynamic default model (`/api/model/default`), and model variants (`#variant`). Sessions persist in `opencode_session_bindings.json`.
-- **Role-based agents**: Owner gets full shell/edit/read plus MCP; Delegate gets group MCP + read; User gets limited read + web + MCP. Sensitive paths (`.env`, `control_token`, `models.json`, `session/`) are denied to the model.
-- **Strict isolation**: one chat = one session binding; per-chat concurrency guard; album buffering for multi-image turns.
+B. Chrome DevTools MCP (chrome_devtools — 33 tools)
 
-### 3. Automatic OpenCode Bootstrap
-`OpencodeBootstrap.js` generates `~/.mimo-opencode/.opencode/opencode.jsonc` from the repo template (MCP from `mcp/servers.json`, skills from `skills/`, persona `soul.md`, agents), disables the global `rea` MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
+Headless Google Chrome automation via CDP: navigate_page, new_page, list_pages, take_snapshot (a11y tree), take_screenshot, wait_for, click, fill, fill_form, type_text, press_key, evaluate_script, list_console_messages, list_network_requests, lighthouse_audit.
 
-### 4. Mention, LID, & Quoted Reply Context Enrichment
-`PromptContextHelper.js` strips invisible WhatsApp Unicode directional isolates, preserves tagged mentions (`@~name`, `@number`), resolves `@lid` identities to phone numbers/pushnames, and injects quoted reply context automatically.
+2. OpenCode Orchestration
 
----
+· OpencodeEngine.js: connects to the installed OpenCode shared service via HTTP Basic auth + SSE /api/event. Project config, MCP (wa_control, chrome_devtools), repo skills, agents (wa-owner / wa-delegate / wa-user), permission guardrails, dynamic default model (/api/model/default), and model variants (#variant). Sessions persist in opencode_session_bindings.json.
+· Role-based agents: Owner gets full shell/edit/read plus MCP; Delegate gets group MCP + read; User gets limited read + web + MCP. Sensitive paths (.env, control_token, models.json, session/) are denied to the model.
+· Strict isolation: one chat = one session binding; per-chat concurrency guard; album buffering for multi-image turns.
 
-## Documentation & Deployment Runbooks (`setup-tutor/`)
+3. Automatic OpenCode Bootstrap
 
-| Guide | Purpose |
-| :--- | :--- |
-| [Setup Overview](setup-tutor/README.md) | Master index and quickstart checklist. |
-| [01. Architecture & Prerequisites](setup-tutor/01_ARSITEKTUR_DAN_PRASYARAT.md) | System topology, components, OS/hardware specs. |
-| [04. MCP Deep Dive](setup-tutor/04_SETUP_MCP_SERVERS.md) | Technical reference for `wa_control` & `chrome_devtools`, manifest, verification. |
-| [05. WhatsApp Bot & Pairing](setup-tutor/05_SETUP_WHATSAPP_BOT_DAN_PAIRING.md) | Pairing code flow, session store, owner config. |
-| [06. VPS Deployment SOP](setup-tutor/06_PANDUAN_KHUSUS_AI_AGENT_VPS_BARU.md) | Step-by-step autonomous deployment. |
-| [07. Maintenance & Troubleshooting](setup-tutor/07_MAINTENANCE_LOGS_DAN_TROUBLESHOOTING.md) | Logs, diagnostics, admin commands, common issues. |
-| [09. Setup OpenCode Engine](setup-tutor/09_SETUP_OPENCODE_ENGINE.md) | Shared service, SSE, auto-bootstrap, models, commands, troubleshooting. |
-| [Ready-to-Use SOUL.md](setup-tutor/READY_TO_USE_SOUL.md) | Production system prompt with MiMo Agent persona and moderation rules. |
-| [One-Click Installer](setup-tutor/setup.sh) | Automated installer for dependencies, OpenCode, systemd/pm2 service, MCP. |
+OpencodeBootstrap.js generates ~/.mimo-opencode/.opencode/opencode.jsonc from the repo template (MCP from mcp/servers.json, skills from skills/, persona soul.md, agents), disables the global rea MCP only for the bot location, reloads the location, and fetches the free default model from the server. No manual MCP/skills/agent setup in OpenCode.
+
+4. Mention, LID, & Quoted Reply Context Enrichment
+
+PromptContextHelper.js strips invisible WhatsApp Unicode directional isolates, preserves tagged mentions (@~name, @number), resolves @lid identities to phone numbers/pushnames, and injects quoted reply context automatically.
 
 ---
 
-## Quick Start (New Server Deployment)
+Documentation & Deployment Runbooks (setup-tutor/)
 
-### 1. Clone the Repository
+Guide Purpose
+Setup Overview Master index and quickstart checklist.
+01. Architecture & Prerequisites System topology, components, OS/hardware specs.
+04. MCP Deep Dive Technical reference for wa_control & chrome_devtools, manifest, verification.
+05. WhatsApp Bot & Pairing Pairing code flow, session store, owner config.
+06. VPS Deployment SOP Step-by-step autonomous deployment.
+07. Maintenance & Troubleshooting Logs, diagnostics, admin commands, common issues.
+09. Setup OpenCode Engine Shared service, SSE, auto-bootstrap, models, commands, troubleshooting.
+Ready-to-Use SOUL.md Production system prompt with MiMo Agent persona and moderation rules.
+One-Click Installer Automated installer for dependencies, OpenCode, systemd/pm2 service, MCP.
+
+---
+
+Quick Start (New Server Deployment)
+
+1. Clone the Repository
+
 ```bash
 git clone https://github.com/barz-dev/WhatsApp-AI-Agent-main.git
 cd WhatsApp-AI-Agent-main
 ```
 
-> **Prerequisite**: OpenCode is installed/detected by `setup.sh`, its shared service is started, and its project config is generated automatically. Bot and OpenCode service should run as the same user/HOME.
+Prerequisite: OpenCode is installed/detected by setup.sh, its shared service is started, and its project config is generated automatically. Bot and OpenCode service should run as the same user/HOME.
 
-### 2. Run the Automated Installer
+2. Run the Automated Installer
+
 ```bash
 bash setup-tutor/setup.sh
 # atau langsung isi nomor (pairing otomatis):
 OWNER_NUMBER=628xxx BOT_NUMBER=628yyy bash setup-tutor/setup.sh
 ```
-The script will:
-1. Install base OS packages (Node.js 22 LTS, Python 3, Google Chrome headless, FFmpeg).
-2. Create `~/venv-bot` with `httpx` + `mcp` and install npm dependencies for the bot and `mcp/chrome-devtools`.
-3. Detect/auto-install **OpenCode**, start its service, generate the dynamic project config, and validate `mcp list`/agents.
-4. Register `mimo-bot.service` and execute MCP smoke tests.
 
-### 3. Configure Owner Number & Launch Bot
-Set your WhatsApp owner number in `control/settings.js`, then run:
+The script will:
+
+1. Install base OS packages (Node.js 22 LTS, Python 3, Google Chrome headless, FFmpeg).
+2. Create ~/venv-bot with httpx + mcp and install npm dependencies for the bot and mcp/chrome-devtools.
+3. Detect/auto-install OpenCode, start its service, generate the dynamic project config, and validate mcp list/agents.
+4. Register mimo-bot.service and execute MCP smoke tests.
+
+3. Configure Owner Number & Launch Bot
+
+Set your WhatsApp owner number in control/settings.js, then run:
+
 ```bash
 node index.js
 ```
-Enter the 8-digit pairing code in WhatsApp (**Linked Devices → Link a Device → Link with phone number instead**).
 
-### 4. Docker (optional)
+Enter the 8-digit pairing code in WhatsApp (Linked Devices → Link a Device → Link with phone number instead).
+
+4. Docker (optional)
+
 ```bash
 docker compose up -d --build
 # first pairing (interactive):
 PAIRING_NUMBER=628xxx PAIR_ONLY=1 docker compose run --rm bot
 docker compose up -d
 ```
-Pterodactyl/Pelican is supported with a custom egg: see [11_DOCKER_DAN_PTERODACTYL.md](setup-tutor/11_DOCKER_DAN_PTERODACTYL.md).
+
+Pterodactyl/Pelican is supported with a custom egg: see 11_DOCKER_DAN_PTERODACTYL.md.
 
 ---
 
-## In-Chat Administration Commands
+In-Chat Administration Commands
 
 Owner-only commands (also usable in groups where the Owner is present):
 
-### Global
-| Command | Description |
-| :--- | :--- |
-| `.mimo on` / `.mimo off` | Enables or pauses MiMo Agent responses. |
-| `.mimo setresponse [own\|all]` | Restricts responses to Owner only or allows all users. |
-| `.mimo status` | Shows OpenCode server status, model, agents, MCP, SSE, bindings. |
-| `.mimo skills` | Lists all independent bot skills in `skills/`. |
-| `.mimo help` | Displays the complete command reference. |
+Global
 
-### OpenCode
-| Command | Description |
-| :--- | :--- |
-| `.mimo opencode status` | Server status, active/default model, agents, MCP, SSE, bindings. |
-| `.mimo opencode models [free]` | Lists models (free `opencode/*` first). |
-| `.mimo opencode model [num\|provider/model#variant]` | Shows or switches the active model. |
-| `.mimo opencode variant [nama\|nomor\|default]` | Lists/sets the model's reasoning variant. |
-| `.mimo opencode agents` | Lists `wa-owner`, `wa-delegate`, `wa-user`. |
-| `.mimo opencode sessions` / `resume [num\|id]` | Lists/rebinds per-chat sessions. |
-| `.mimo opencode new` / `reset` | Removes the chat binding; next message creates a fresh session. |
-| `.mimo opencode kill [all]` | Interrupts active turns via API. |
-| `.mimo opencode mcp` / `tools` | Shows MCP servers and project config/skills summary. |
-| `.mimo opencode providers` / `server` | Lists providers and shared-service URL/status. |
-| `.mimo opencode addmodel [...]` | 7-step wizard or inline provider/model registration. |
-| `.mimo opencode editmodel` / `delmodel` | Edits/removes custom provider models. |
+Command Description
+.mimo on / .mimo off Enables or pauses MiMo Agent responses.
+.mimo setresponse [own\|all] Restricts responses to Owner only or allows all users.
+.mimo status Shows OpenCode server status, model, agents, MCP, SSE, bindings.
+.mimo skills Lists all independent bot skills in skills/.
+.mimo help Displays the complete command reference.
 
-Every OpenCode subcommand also works without the namespace, e.g. `.mimo models`, `.mimo kill all`, `.mimo agents`.
+OpenCode
 
-### Moderation
-| Command | Description |
-| :--- | :--- |
-| `.ban` / `.unban` / `.listban` | Bans/unbans users from all bot responses (Owner-only). |
-| `.mute` / `.unmute` / `.listmute` | Auto-deletes every message from muted users in groups (requires bot Admin). |
+Command Description
+.mimo opencode status Server status, active/default model, agents, MCP, SSE, bindings.
+.mimo opencode models [free] Lists models (free opencode/* first).
+.mimo opencode model [num\|provider/model#variant] Shows or switches the active model.
+.mimo opencode variant [nama\|nomor\|default] Lists/sets the model's reasoning variant.
+.mimo opencode agents Lists wa-owner, wa-delegate, wa-user.
+.mimo opencode sessions / resume [num\|id] Lists/rebinds per-chat sessions.
+.mimo opencode new / reset Removes the chat binding; next message creates a fresh session.
+.mimo opencode kill [all] Interrupts active turns via API.
+.mimo opencode mcp / tools Shows MCP servers and project config/skills summary.
+.mimo opencode providers / server Lists providers and shared-service URL/status.
+.mimo opencode addmodel [...] 7-step wizard or inline provider/model registration.
+.mimo opencode editmodel / delmodel Edits/removes custom provider models.
+
+Every OpenCode subcommand also works without the namespace, e.g. .mimo models, .mimo kill all, .mimo agents.
+
+Moderation
+
+Command Description
+.ban / .unban / .listban Bans/unbans users from all bot responses (Owner-only).
+.mute / .unmute / .listmute Auto-deletes every message from muted users in groups (requires bot Admin).
 
 ---
 
-## Directory Layout
+Directory Layout
 
 ```text
 WhatsApp-AI-Agent-main/
@@ -222,6 +237,8 @@ WhatsApp-AI-Agent-main/
 
 ---
 
-## License
+License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License.
+
+```
