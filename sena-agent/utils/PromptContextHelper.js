@@ -221,7 +221,7 @@ async function resolveQuotedDetails(context) {
     );
 
     if (isSenderBot) {
-        senderName = 'Sena Byte (Bot)';
+        senderName = 'MiMo Agent (Bot)';
         phoneDigits = botDigits || '6285804261368';
     } else {
         if (senderJid && senderJid.endsWith('@lid')) {

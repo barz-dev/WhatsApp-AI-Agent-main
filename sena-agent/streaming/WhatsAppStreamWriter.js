@@ -1,4 +1,4 @@
-const THINKING_TEXT = '> *_Sena Byte was thinking of the best solution....._*';
+const THINKING_TEXT = '> *_MiMo Agent was thinking of the best solution....._*';
 const MIN_EDIT_INTERVAL_MS = 1500;
 const STREAM_FLUSH_INTERVAL_MS = 2200;
 const SecretEdit = require('./SecretEdit');
@@ -307,8 +307,8 @@ class WhatsAppStreamWriter {
             !clean &&
             this.hasFinalText &&
             this.currentText &&
-            !this.currentText.includes('Sena Byte was thinking of the best solution') &&
-            !this.currentText.includes('Sena Byte Sedang Berpikir')
+            !this.currentText.includes('MiMo Agent was thinking of the best solution') &&
+            !this.currentText.includes('MiMo Agent Sedang Berpikir')
         ) {
             clean = this.currentText.trim();
         }
