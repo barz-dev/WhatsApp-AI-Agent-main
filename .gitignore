@@ -14,7 +14,7 @@ yarn-debug.log*
 yarn-error.log*
 __pycache__/
 control/control_token
-sena-agent/sessions/store/
+mimo-agent/sessions/store/
 percobaan.html
 Dev
 GitHub

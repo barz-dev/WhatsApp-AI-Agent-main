@@ -13,7 +13,7 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export CHROME_PATH="${CHROME_PATH:-/usr/bin/chromium}"
 export PATH="/usr/local/bin:/usr/bin:/bin:${PATH}"
 
-mkdir -p "$HOME/.config/opencode" "$HOME/.sena-opencode"
+mkdir -p "$HOME/.config/opencode" "$HOME/.mimo-opencode"
 
 # Dependensi Node (persisten di volume /home/container).
 if [ ! -d node_modules ]; then
@@ -40,5 +40,5 @@ if ! opencode service status >/dev/null 2>&1; then
     opencode service start >/dev/null 2>&1 || true
 fi
 
-echo "[PTERO] Menjalankan Sena..."
+echo "[PTERO] Menjalankan MiMo Agent..."
 exec node index.js "$@"

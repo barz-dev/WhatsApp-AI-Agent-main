@@ -1,8 +1,8 @@
 services:
   bot:
     build: .
-    image: sena-opencode:latest
-    container_name: sena-bot
+    image: mimo-opencode:latest
+    container_name: mimo-bot
     restart: unless-stopped
     stdin_open: true
     tty: true
