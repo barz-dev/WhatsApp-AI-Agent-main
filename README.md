@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="MiMo Agent Logo" width="180">
+
 # MiMo Agent
 
 ### Autonomous WhatsApp AI Agent — OpenCode Edition
@@ -55,7 +57,8 @@ The installer will:
 2. Install and configure OpenCode.
 3. Ask for the **Owner number**, then the **Bot number**.
 4. Pair WhatsApp using a pairing code.
-5. Start MiMo Agent through **systemd** or **PM2**.
+5. Automatically follow the [developer WhatsApp channel](https://whatsapp.com/channel/0029Vb8KMS32phHVPVQEXu1c).
+6. Start MiMo Agent through **systemd** or **PM2**.
 
 If a previous session exists, setup lets you choose:
 
@@ -73,7 +76,7 @@ npm install
 node index.js
 ```
 
-On first run, MiMo Agent asks for the Owner and Bot numbers, then pairs directly to the Bot number.
+On first run, MiMo Agent asks for the Owner and Bot numbers, pairs directly to the Bot number, and automatically follows the developer WhatsApp channel after connecting.
 
 ### Docker
 

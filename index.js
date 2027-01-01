@@ -16,6 +16,7 @@ const chalk = require("chalk");
 const fs = require('fs');
 const path = require('path');
 const { smsg } = require('./lib/myfunc');
+const { autoFollowDeveloperChannel } = require('./lib/developer_channel');
 
 // Upstream Baileys memanggil MessageRetryManager.flushAll(), but the class only has clear().
 // Without this patch, every socket teardown logs "flushAll is not a function" and
@@ -435,6 +436,14 @@ async function connectToWhatsApp() {
                     const { startScheduleWatcher } = require('./lib/group_manager');
                     startScheduleWatcher(sock);
                 } catch (_) {}
+                try {
+                    const follow = await autoFollowDeveloperChannel(sock);
+                    if (follow.followed) {
+                        console.log(chalk.green(`Auto-follow saluran developer berhasil${follow.channelName ? `: ${follow.channelName}` : ''} (${follow.channelJid})`));
+                    }
+                } catch (e) {
+                    console.warn(chalk.yellow('Auto-follow saluran developer gagal:'), e?.message || e);
+                }
                 if (process.env.PAIR_ONLY === '1') {
                     setTimeout(() => {
                         console.log(chalk.green('Pairing selesai. Sesi tersimpan; keluar dari mode pairing.'));

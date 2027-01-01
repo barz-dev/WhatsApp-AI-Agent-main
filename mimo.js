@@ -38,8 +38,8 @@ plugins.initPlugins();
 let cachedThumb = null;
 async function getThumbnail() {
     try {
-        if (!cachedThumb && fs.existsSync('./lib/media/menu.png')) {
-            cachedThumb = await sharp('./lib/media/menu.png')
+        if (!cachedThumb && fs.existsSync('./assets/logo.svg')) {
+            cachedThumb = await sharp('./assets/logo.svg')
                 .resize(300, 300)
                 .jpeg({ quality: 80 })
                 .toBuffer();
