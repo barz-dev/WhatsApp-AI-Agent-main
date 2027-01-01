@@ -81,10 +81,10 @@ module.exports = async (sock, m, chatUpdate, store) => {
 
         const bodyTrimEarly = (body || '').trim();
         if (
-            bodyTrimEarly.startsWith('[Sena Byte') ||
+            bodyTrimEarly.startsWith('[MiMo Agent') ||
             bodyTrimEarly.startsWith('[TOOL') ||
             bodyTrimEarly.includes('[GUARDRAIL]') ||
-            bodyTrimEarly.includes('Sena Byte Sedang Berpikir') ||
+            bodyTrimEarly.includes('MiMo Agent Sedang Berpikir') ||
             bodyTrimEarly.startsWith('*Running ') ||
             bodyTrimEarly.startsWith('Running ') ||
             bodyTrimEarly.startsWith('*Success ') ||
@@ -211,7 +211,7 @@ module.exports = async (sock, m, chatUpdate, store) => {
         if (!sock.public && !isCreator) return;
 
         const thumb = await getThumbnail();
-        const botName = global.botname || "Sena Byte base";
+        const botName = global.botname || "MiMo Agent base";
         const botVersion = global.botversion || "v1.0";
         const botDev = global.botdev || "barz";
         const github = global.github || "-";

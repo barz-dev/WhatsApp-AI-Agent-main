@@ -12,7 +12,7 @@ module.exports = {
     owner: true,
     description: 'Tampilkan uptime bot lengkap (kartu canvas)',
     run: async (context) => {
-        const { sock, m, reply, botName = 'Sena Byte', botVersion = '' } = context;
+        const { sock, m, reply, botName = 'MiMo Agent', botVersion = '' } = context;
         try {
             const stats = await collectSystemStats();
             const image = await renderStatusCard({

@@ -20,7 +20,7 @@ module.exports = {
     command: ['ping'],
     description: 'Cek latensi & status sistem bot (kartu canvas)',
     run: async (context) => {
-        const { sock, m, reply, botName = 'Sena Byte', botVersion = '' } = context;
+        const { sock, m, reply, botName = 'MiMo Agent', botVersion = '' } = context;
         try {
             const latencyMs = latencyFromMessage(m);
             const stats = await collectSystemStats();
