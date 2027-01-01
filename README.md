@@ -10,9 +10,9 @@ Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi
 
 ---
 
-## Evolution: Successor to the Legacy "Noppo" Architecture
+## Evolution: Successor to the Legacy "Mimo" Architecture
 
-MiMo Agent is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **Noppo**.
+MiMo Agent is the complete rewrite and structural evolution of an earlier WhatsApp AI bot prototype developed under the project name **mimo**.
 
 ### Why Noppo Was Deprecated
 - **Monolithic & Coupled Design**: message handling, raw socket manipulation, prompt construction, and external tool calls lived in tangled handler loops.
