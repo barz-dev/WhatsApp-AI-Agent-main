@@ -2,12 +2,10 @@
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-# Kalau script dijalankan dari salinan di luar repo, cari root bot yang benar (ada sena-agent/).
-if [ ! -d "$BOT_DIR/sena-agent" ] && [ -d "$BOT_DIR/sena/sena-agent" ]; then BOT_DIR="$BOT_DIR/sena"; fi
-if [ ! -d "$BOT_DIR/sena-agent" ] && [ -d "$SCRIPT_DIR/../sena/sena-agent" ]; then BOT_DIR="$(cd "$SCRIPT_DIR/../sena" && pwd)"; fi
+# Root bot harus berisi mimo-agent/.
 SAVED_BOT_NUMBER=""
 [ -f "$BOT_DIR/control/bot_number.json" ] && SAVED_BOT_NUMBER="$(grep -oE '"number"[[:space:]]*:[[:space:]]*"[0-9]+"' "$BOT_DIR/control/bot_number.json" 2>/dev/null | grep -oE '[0-9]+' | head -n 1 || true)"
-[ -z "$SAVED_BOT_NUMBER" ] && [ -f "$BOT_DIR/.env.sena" ] && SAVED_BOT_NUMBER="$(grep -E '^BOT_NUMBER=' "$BOT_DIR/.env.sena" 2>/dev/null | tail -n 1 | cut -d= -f2 | tr -cd '0-9' || true)"
+[ -z "$SAVED_BOT_NUMBER" ] && [ -f "$BOT_DIR/.env.mimo" ] && SAVED_BOT_NUMBER="$(grep -E '^BOT_NUMBER=' "$BOT_DIR/.env.mimo" 2>/dev/null | tail -n 1 | cut -d= -f2 | tr -cd '0-9' || true)"
 USER_HOME="$HOME"
 CURRENT_USER="$(whoami)"
 ARCH="$(uname -m)"
@@ -16,7 +14,7 @@ BOT_NUMBER="${BOT_NUMBER:-$SAVED_BOT_NUMBER}"
 INSTALL_AUTOCLIP="${INSTALL_AUTOCLIP:-1}"
 SKIP_PAIRING="${SKIP_PAIRING:-0}"
 USE_PM2="${USE_PM2:-auto}"
-PM2_NAME="${PM2_NAME:-sena}"
+PM2_NAME="${PM2_NAME:-mimo}"
 COLORS=(31 33 32 36 34 35 95 91 93 92 96 94)
 get_color() { echo "${COLORS[$(( $(date +%s) % ${#COLORS[@]} ))]}"; }
 rainbow() { local txt="$1" out="" i=0; for ((i=0;i<${#txt};i++)); do local ch="${txt:$i:1}"; local col="${COLORS[$(( (i + $(date +%s)) % ${#COLORS[@]} ))]}"; out+="\033[1;${col}m${ch}\033[0m"; done; printf "%b\n" "$out"; }
@@ -43,7 +41,7 @@ fi
 ensure_cmd() {
   local cmd="$1" pkg="${2:-$1}"
   if ! command -v "$cmd" >/dev/null 2>&1; then
-    if command -v apt-get >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y "$pkg" >/tmp/sena_auto.log 2>&1 || true; fi
+    if command -v apt-get >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y "$pkg" >/tmp/mimo_auto.log 2>&1 || true; fi
   fi
 }
 SPIN_PID=""
@@ -77,8 +75,8 @@ prompt_phone() {
     printf '  Nomor tidak valid. Contoh: 6281234567890\n' >&2
   done
 }
-write_env_sena() {
-  cat > "$BOT_DIR/.env.sena" <<EOF
+write_env_mimo() {
+  cat > "$BOT_DIR/.env.mimo" <<EOF
 OWNER_NUMBER=$OWNER_NUMBER
 BOT_NUMBER=$BOT_NUMBER
 UV_THREADPOOL_SIZE=$SAFE_THREADS
@@ -118,18 +116,18 @@ spin_stop_ok "1. Cek Sistem" "(${AFFINITY_CPUS} CPU, ${MEM_GB}G RAM, PIDS $PIDS_
 [ "$PIDS_TIGHT" = "1" ] && printf '     ! PIDS mepet, mode hemat thread: %s thread\n' "$SAFE_THREADS"
 spin_start "2. Paket Dasar"
 if command -v apt-get >/dev/null 2>&1; then
-  "${SUDO[@]}" apt-get update -y >/tmp/sena_apt.log 2>&1 || true
-  DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold curl wget git build-essential python3 python3-pip python3-venv ffmpeg jq ca-certificates gnupg unzip util-linux >/tmp/sena_apt.log 2>&1 || true
+  "${SUDO[@]}" apt-get update -y >/tmp/mimo_apt.log 2>&1 || true
+  DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold curl wget git build-essential python3 python3-pip python3-venv ffmpeg jq ca-certificates gnupg unzip util-linux >/tmp/mimo_apt.log 2>&1 || true
   spin_stop_ok "2. Paket Dasar"
 else spin_stop_ok "2. Paket Dasar" "(apt tidak ada, lewati)"; fi
 node_is_ok() { command -v node >/dev/null 2>&1 || return 1; node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=12)?0:1)'; }
 if node_is_ok; then done_ok "3. Node.js" "($(node -v))"
 else
   spin_start "3. Node.js"
-  curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh >/tmp/sena_node.log 2>&1
-  "${SUDO[@]}" bash /tmp/nodesource_setup.sh >>/tmp/sena_node.log 2>&1
-  DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y nodejs >>/tmp/sena_node.log 2>&1 || true
-  node_is_ok && spin_stop_ok "3. Node.js" "($(node -v))" || { spin_stop_fail "3. Node.js"; cat /tmp/sena_node.log | tail -20; exit 1; }
+  curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh >/tmp/mimo_node.log 2>&1
+  "${SUDO[@]}" bash /tmp/nodesource_setup.sh >>/tmp/mimo_node.log 2>&1
+  DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y nodejs >>/tmp/mimo_node.log 2>&1 || true
+  node_is_ok && spin_stop_ok "3. Node.js" "($(node -v))" || { spin_stop_fail "3. Node.js"; cat /tmp/mimo_node.log | tail -20; exit 1; }
 fi
 CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
 if [ -n "$CHROME_BIN" ]; then done_ok "4. Chrome" "($CHROME_BIN)"
@@ -141,9 +139,9 @@ else
       "${SUDO[@]}" install -d -m 0755 /etc/apt/keyrings >/dev/null 2>&1
       wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | "${SUDO[@]}" tee /etc/apt/keyrings/google-chrome.gpg >/dev/null 2>&1
       echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | "${SUDO[@]}" tee /etc/apt/sources.list.d/google-chrome.list >/dev/null
-      "${SUDO[@]}" apt-get update -y >/tmp/sena_chrome.log 2>&1 || true
-      DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y google-chrome-stable >>/tmp/sena_chrome.log 2>&1 || DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y chromium >>/tmp/sena_chrome.log 2>&1 || true ;;
-      *) DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y chromium chromium-browser >>/tmp/sena_chrome.log 2>&1 || true ;;
+      "${SUDO[@]}" apt-get update -y >/tmp/mimo_chrome.log 2>&1 || true
+      DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y google-chrome-stable >>/tmp/mimo_chrome.log 2>&1 || DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y chromium >>/tmp/mimo_chrome.log 2>&1 || true ;;
+      *) DEBIAN_FRONTEND=noninteractive "${SUDO[@]}" apt-get install -y chromium chromium-browser >>/tmp/mimo_chrome.log 2>&1 || true ;;
     esac
     CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
     [ -n "$CHROME_BIN" ] && spin_stop_ok "4. Chrome" "($CHROME_BIN)" || spin_stop_ok "4. Chrome" "(tidak ketemu, MCP chrome off)"
@@ -155,38 +153,38 @@ NPM_SKIP=0
 if [ -d "$BOT_DIR/node_modules" ] && [ -f "$BOT_DIR/node_modules/.package-lock.json" ]; then
   NPM_SKIP=1
 else
-  ( cd "$BOT_DIR"; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund >/tmp/sena_npm.log 2>&1 || npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1; else npm install --no-audit --no-fund >/tmp/sena_npm.log 2>&1; fi )
+  ( cd "$BOT_DIR"; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund >/tmp/mimo_npm.log 2>&1 || npm install --no-audit --no-fund >>/tmp/mimo_npm.log 2>&1; else npm install --no-audit --no-fund >/tmp/mimo_npm.log 2>&1; fi )
 fi
-if [ -d "$BOT_DIR/mcp/chrome-devtools" ] && [ ! -f "$BOT_DIR/mcp/chrome-devtools/node_modules/.package-lock.json" ]; then ( cd "$BOT_DIR/mcp/chrome-devtools"; npm install --no-audit --no-fund >>/tmp/sena_npm.log 2>&1 || true ); fi
+if [ -d "$BOT_DIR/mcp/chrome-devtools" ] && [ ! -f "$BOT_DIR/mcp/chrome-devtools/node_modules/.package-lock.json" ]; then ( cd "$BOT_DIR/mcp/chrome-devtools"; npm install --no-audit --no-fund >>/tmp/mimo_npm.log 2>&1 || true ); fi
 [ "$NPM_SKIP" = "1" ] && spin_stop_ok "5. Dependensi NPM" "(sudah terinstall)" || spin_stop_ok "5. Dependensi NPM"
 spin_start "6. Python + Venv"
 ensure_cmd python3 python3
 VENV_BOT="$USER_HOME/venv-bot"
-if [ ! -x "$VENV_BOT/bin/python" ]; then rm -rf "$VENV_BOT"; python3 -m venv "$VENV_BOT" >>/tmp/sena_py.log 2>&1 || true; fi
+if [ ! -x "$VENV_BOT/bin/python" ]; then rm -rf "$VENV_BOT"; python3 -m venv "$VENV_BOT" >>/tmp/mimo_py.log 2>&1 || true; fi
 venv_pkg_ok() { "$1" -c "import $2" >/dev/null 2>&1; }
 if [ -x "$VENV_BOT/bin/python" ]; then
-  "$VENV_BOT/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip >>/tmp/sena_py.log 2>&1 || true
+  "$VENV_BOT/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_BOT/bin/python" -m pip install --quiet --upgrade pip >>/tmp/mimo_py.log 2>&1 || true
   for _pkg in pip setuptools wheel httpx mcp; do
     if ! venv_pkg_ok "$VENV_BOT/bin/python" "$_pkg"; then
-      "$VENV_BOT/bin/python" -m pip install --quiet "$_pkg" >>/tmp/sena_py.log 2>&1 || true
+      "$VENV_BOT/bin/python" -m pip install --quiet "$_pkg" >>/tmp/mimo_py.log 2>&1 || true
     fi
   done
 fi
 if [ "$INSTALL_AUTOCLIP" = "1" ]; then
   VENV_AUTOCLIP="$USER_HOME/venv-autoclip"
-  [ ! -x "$VENV_AUTOCLIP/bin/python" ] && { rm -rf "$VENV_AUTOCLIP"; python3 -m venv "$VENV_AUTOCLIP" >>/tmp/sena_py.log 2>&1 || true; }
-  "$VENV_AUTOCLIP/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet --upgrade pip >>/tmp/sena_py.log 2>&1 || true
-  venv_pkg_ok "$VENV_AUTOCLIP/bin/python" autoclip-mcp || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp >>/tmp/sena_py.log 2>&1 || true
+  [ ! -x "$VENV_AUTOCLIP/bin/python" ] && { rm -rf "$VENV_AUTOCLIP"; python3 -m venv "$VENV_AUTOCLIP" >>/tmp/mimo_py.log 2>&1 || true; }
+  "$VENV_AUTOCLIP/bin/python" -m pip --version >/dev/null 2>&1 || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet --upgrade pip >>/tmp/mimo_py.log 2>&1 || true
+  venv_pkg_ok "$VENV_AUTOCLIP/bin/python" autoclip-mcp || "$VENV_AUTOCLIP/bin/python" -m pip install --quiet autoclip-mcp >>/tmp/mimo_py.log 2>&1 || true
 fi
 spin_stop_ok "6. Python + Venv"
 spin_start "7. OpenCode"
 OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 [ -z "$OPENCODE_BIN" ] && [ -x "$USER_HOME/.opencode/bin/opencode" ] && OPENCODE_BIN="$USER_HOME/.opencode/bin/opencode"
-if [ -z "$OPENCODE_BIN" ]; then curl -fsSL https://opencode.ai/install | bash >/tmp/sena_opencode.log 2>&1 || true; export PATH="$USER_HOME/.opencode/bin:$PATH"; OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"; fi
+if [ -z "$OPENCODE_BIN" ]; then curl -fsSL https://opencode.ai/install | bash >/tmp/mimo_opencode.log 2>&1 || true; export PATH="$USER_HOME/.opencode/bin:$PATH"; OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"; fi
 [ -n "$OPENCODE_BIN" ] || { spin_stop_fail "7. OpenCode"; exit 1; }
 export UV_THREADPOOL_SIZE="$SAFE_THREADS" NODE_OPTIONS="--max-old-space-size=$((MEM_GB > 4 ? 2048 : 1024))"
 if command -v taskset >/dev/null 2>&1; then taskset -c "$AFFINITY_LIST" "$OPENCODE_BIN" service status >/dev/null 2>&1 || taskset -c "$AFFINITY_LIST" "$OPENCODE_BIN" service start >/dev/null 2>&1 || true; else "$OPENCODE_BIN" service status >/dev/null 2>&1 || "$OPENCODE_BIN" service start >/dev/null 2>&1 || true; fi
-OC_WORKDIR="${SENA_OPENCODE_WORKDIR:-$USER_HOME/.sena-opencode}"; mkdir -p "$OC_WORKDIR/.opencode"
+OC_WORKDIR="${MIMO_OPENCODE_WORKDIR:-$USER_HOME/.mimo-opencode}"; mkdir -p "$OC_WORKDIR/.opencode"
 PYTHON_BIN="$VENV_BOT/bin/python"; NODE_BIN="$(command -v node)"
 CHROME_PATH="${CHROME_PATH:-/opt/google/chrome/chrome}"; [ -x "$CHROME_PATH" ] || CHROME_PATH="${CHROME_BIN:-/opt/google/chrome/chrome}"
 OC_TEMPLATE="$BOT_DIR/setup-tutor/templates/opencode/opencode.jsonc"; OC_CONFIG="$OC_WORKDIR/.opencode/opencode.jsonc"
@@ -215,7 +213,7 @@ else
   done_warn "7b. OpenCode Auth" "(butuh terminal interaktif, jalankan: $OPENCODE_BIN auth login $OC_AUTH_TARGET)"
 fi
 spin_start "8. PM2 + Owner"
-if ! command -v pm2 >/dev/null 2>&1; then "${SUDO[@]}" npm install -g pm2 --no-audit --no-fund >/tmp/sena_pm2.log 2>&1; hash -r; fi
+if ! command -v pm2 >/dev/null 2>&1; then "${SUDO[@]}" npm install -g pm2 --no-audit --no-fund >/tmp/mimo_pm2.log 2>&1; hash -r; fi
 command -v pm2 >/dev/null 2>&1 || { spin_stop_fail "8. PM2 + Owner"; exit 1; }
 SERVICE_MODE="pm2"; [ "$HAS_SYSTEMD" = "1" ] && [ "$USE_PM2" != "1" ] && [ "$IS_CONTAINER" = "0" ] && SERVICE_MODE="systemd"
 spin_stop_ok "8. PM2 + Owner" "(mode: $SERVICE_MODE)"
@@ -228,13 +226,13 @@ if [ -n "$OWNER_NUMBER" ] && [ -f "$SETTINGS_FILE" ]; then
   done_ok "  Owner" "($OWNER_NUMBER)"
 else done_warn "  Owner" "(belum diisi, edit control/settings.js)"; fi
 BOT_NUMBER="$(normalize_phone "$BOT_NUMBER")"
-write_env_sena
+write_env_mimo
 if [ "$SERVICE_MODE" = "systemd" ]; then
-  sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" -e "s|{{USER_HOME}}|$USER_HOME|g" -e "s|{{BOT_DIR}}|$BOT_DIR|g" -e "s|{{NODE_BIN}}|$NODE_BIN|g" "$BOT_DIR/setup-tutor/templates/sena-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/sena-bot.service >/dev/null
-  "${SUDO[@]}" systemctl daemon-reload; "${SUDO[@]}" systemctl enable sena-bot >/dev/null 2>&1 || true
+  sed -e "s|{{SERVICE_USER}}|$CURRENT_USER|g" -e "s|{{USER_HOME}}|$USER_HOME|g" -e "s|{{BOT_DIR}}|$BOT_DIR|g" -e "s|{{NODE_BIN}}|$NODE_BIN|g" "$BOT_DIR/setup-tutor/templates/mimo-bot.service" | "${SUDO[@]}" tee /etc/systemd/system/mimo-bot.service >/dev/null
+  "${SUDO[@]}" systemctl daemon-reload; "${SUDO[@]}" systemctl enable mimo-bot >/dev/null 2>&1 || true
   pm2 describe "$PM2_NAME" >/dev/null 2>&1 && pm2 delete "$PM2_NAME" >/dev/null 2>&1 || true
 else
-  [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/sena-bot.service ] && "${SUDO[@]}" systemctl disable --now sena-bot >/dev/null 2>&1 || true
+  [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/mimo-bot.service ] && "${SUDO[@]}" systemctl disable --now mimo-bot >/dev/null 2>&1 || true
   [ "$HAS_SYSTEMD" = "1" ] && "${SUDO[@]}" env PATH="$PATH" pm2 startup systemd -u "$CURRENT_USER" --hp "$USER_HOME" >/dev/null 2>&1 || true
 fi
 # Tes sesi dulu: creds ada DAN registered -> cukup reconnect, tidak perlu pairing ulang.
@@ -264,7 +262,7 @@ if [ "$SESSION_OK" = "1" ] && { [ "$SESSION_CHOICE" = "2" ] || [ "$SESSION_CHOIC
     SESSION_BACKUP="$BOT_DIR/session_backup_$(date +%Y%m%d-%H%M%S)"
     mv "$BOT_DIR/session" "$SESSION_BACKUP"
     SESSION_OK=0
-    write_env_sena
+    write_env_mimo
     done_warn "9. Pairing" "(sesi lama dibackup ke $(basename "$SESSION_BACKUP"), pairing ke nomor baru $BOT_NUMBER)"
   else
     done_warn "9. Pairing" "(nomor bot baru tidak valid, sesi lama tidak diubah)"
@@ -274,24 +272,24 @@ fi
 if [ "$SKIP_PAIRING" = "1" ]; then done_warn "9. Pairing" "(SKIP_PAIRING=1)"
 elif [ "$SESSION_OK" = "1" ]; then
   [ -n "$SESI_NUM" ] && BOT_NUMBER="$SESI_NUM"
-  write_env_sena
+  write_env_mimo
   done_ok "9. Pairing" "(sesi lama terdaftar${SESI_NUM:+: $SESI_NUM}, reconnect saja)"
 else
   [ -f "$BOT_DIR/session/creds.json" ] && done_warn "9. Pairing" "(sesi ada tapi tidak valid/logout — pairing ulang)"
   BOT_NUMBER="$(normalize_phone "$BOT_NUMBER")"
   if ! valid_phone "$BOT_NUMBER" && [ -t 0 ]; then BOT_NUMBER="$(prompt_phone 'Nomor Bot (628xxx)')"; fi
-  write_env_sena
+  write_env_mimo
   if valid_phone "$BOT_NUMBER" && [ -t 0 ]; then
     echo "  Pairing MiMo Agent ke nomor bot $BOT_NUMBER - masukkan kode 8 digit di WA HP..."
     if (cd "$BOT_DIR" && PAIR_ONLY=1 MIMO_SKIP_WIZARD=1 OWNER_NUMBER="$OWNER_NUMBER" PAIRING_NUMBER="$BOT_NUMBER" BOT_NUMBER="$BOT_NUMBER" node index.js); then
       done_ok "9. Pairing" "(terhubung ke $BOT_NUMBER)"
-      write_env_sena
+      write_env_mimo
     else done_warn "9. Pairing" "(gagal, ulangi: cd $BOT_DIR && node index.js)"; fi
   else done_warn "9. Pairing" "(butuh nomor bot + terminal, atau set BOT_NUMBER lalu jalankan ulang setup.sh)"; fi
 fi
 spin_start "10. Jalankan Bot"
 start_bot() {
-  if [ "$SERVICE_MODE" = "systemd" ]; then "${SUDO[@]}" systemctl restart sena-bot
+  if [ "$SERVICE_MODE" = "systemd" ]; then "${SUDO[@]}" systemctl restart mimo-bot
   else
     ( cd "$BOT_DIR"
       if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then pm2 restart "$PM2_NAME" --update-env >/dev/null 2>&1
@@ -311,7 +309,7 @@ if [ -f "$BOT_DIR/session/creds.json" ]; then
   [ "$READY" = "1" ] && done_ok "  Control API" "(:5685 online)" || done_warn "  Control API" "(belum siap, cek pm2 logs)"
 else spin_stop_ok "10. Jalankan Bot" "(sesi belum ada, pairing dulu)"; fi
 echo
-PM2_NAME="${PM2_NAME:-sena}"
+PM2_NAME="${PM2_NAME:-mimo}"
 rainbow "=========================================================="
 rainbow "  MiMo Agent - SETUP SELESAI"
 rainbow "  CPU: [$AFFINITY_LIST] = $AFFINITY_CPUS CPU -> thread $SAFE_THREADS"
@@ -319,7 +317,7 @@ rainbow "  PIDS: $PIDS_CUR / $PIDS_MAX | RAM: ${MEM_GB}G"
 rainbow "  1. Owner : ${OWNER_NUMBER:-belum diisi} ($BOT_DIR/control/settings.js)"
 rainbow "     Bot   : ${BOT_NUMBER:-belum pairing}"
 rainbow "  2. Jalankan : cd $BOT_DIR && node index.js"
-if [ "$SERVICE_MODE" = "systemd" ]; then rainbow "  3. Service : sudo systemctl status sena-bot"; rainbow "  4. Log : sudo journalctl -u sena-bot -f"; else rainbow "  3. Service : pm2 status ($PM2_NAME)"; rainbow "  4. Log : pm2 logs $PM2_NAME"; fi
+if [ "$SERVICE_MODE" = "systemd" ]; then rainbow "  3. Service : sudo systemctl status mimo-bot"; rainbow "  4. Log : sudo journalctl -u mimo-bot -f"; else rainbow "  3. Service : pm2 status ($PM2_NAME)"; rainbow "  4. Log : pm2 logs $PM2_NAME"; fi
 rainbow "  5. Cek AI : .mimo opencode status (dari WA Owner)"
-rainbow "  Log detail kalo gagal: /tmp/sena_*.log"
+rainbow "  Log detail kalo gagal: /tmp/mimo_*.log"
 rainbow "=========================================================="

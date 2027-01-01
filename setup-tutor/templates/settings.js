@@ -1,5 +1,5 @@
 module.exports = {
-    botName: 'Sena Assistant',
+    botName: 'MiMo Agent',
     ownerName: 'barz',
     ownerNumber: '628xxxxxxxxxx', // Nomor WhatsApp Owner (tanpa + atau spasi)
     prefix: '.',
