@@ -1,4 +1,4 @@
-```markdown
+
 # MiMo Agent (v0.8.0) — OpenCode Edition
 
 Autonomous WhatsApp AI Agent built on `llamabaileys` (a Baileys v7.2 fork) Multi-Device socket, running on the **OpenCode engine harness** with dual native Model Context Protocol (MCP) servers (`wa_control` + `chrome_devtools`, 99 tools).
@@ -240,5 +240,3 @@ WhatsApp-AI-Agent-main/
 License
 
 This project is licensed under the MIT License.
-
-```
