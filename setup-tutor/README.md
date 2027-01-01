@@ -1,6 +1,6 @@
-# Setup Tutor Sena (OpenCode)
+# Setup Tutor MiMo Agent (OpenCode)
 
-Dokumentasi resmi untuk mendirikan dan mengonfigurasi **Sena**: bot WhatsApp AI Agent yang berjalan murni di atas **engine OpenCode**, dengan dua MCP server native (`wa_control` & `chrome_devtools`).
+Dokumentasi resmi untuk mendirikan dan mengonfigurasi **MiMo Agent**: bot WhatsApp AI Agent yang berjalan murni di atas **engine OpenCode**, dengan dua MCP server native (`wa_control` & `chrome_devtools`).
 
 ## Daftar Panduan
 

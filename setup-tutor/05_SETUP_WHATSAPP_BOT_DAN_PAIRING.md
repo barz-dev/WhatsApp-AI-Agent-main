@@ -1,13 +1,13 @@
 # 05. SETUP WHATSAPP BOT DAN PAIRING NOMOR
 
-Dokumen ini menjelaskan konfigurasi bot WhatsApp Sena, nomor Owner, dan pairing nomor bot ke WhatsApp Multi-Device.
+Dokumen ini menjelaskan konfigurasi bot WhatsApp MiMo Agent, nomor Owner, dan pairing nomor bot ke WhatsApp Multi-Device.
 
 ---
 
 ## 1. Instalasi Dependensi Node.js
 
 ```bash
-cd /path/ke/Sena
+cd /path/ke/MiMo Agent
 npm ci        # atau: npm install
 ```
 
@@ -20,7 +20,7 @@ Edit `control/settings.js`:
 ```javascript
 global.owner = ["628xxxxxxxxxx"]   // nomor Owner, tanpa + atau spasi
 global.prefix = "/"
-global.botname = "Sena ly's Support"
+global.botname = "MiMo Agent ly's Support"
 ```
 
 Atau biarkan `setup.sh` yang mengisi otomatis:

@@ -110,8 +110,8 @@ Headless Google Chrome automation via CDP: `navigate_page`, `new_page`, `list_pa
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/glarceny/Sena.git
-cd Sena
+git clone https://github.com/barz-dev/WhatsApp-AI-Agent-main.git
+cd WhatsApp-AI-Agent-main
 ```
 
 > **Prerequisite**: OpenCode is installed/detected by `setup.sh`, its shared service is started, and its project config is generated automatically. Bot and OpenCode service should run as the same user/HOME.
