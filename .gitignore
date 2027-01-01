@@ -28,3 +28,5 @@ lib/database/media/
 lib/database/media_store.json
 models/
 lib/database/bot_mode.json
+
+lib/database/developer_channel_follow.json
